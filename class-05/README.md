@@ -4,8 +4,8 @@ A small browser game: pull cards, each card a point, a flat shape or a solid.
 Built as one self-contained HTML file with plain JavaScript — no framework, no
 build step, no network calls.
 
-It opens on a start screen with the rules, then runs as three pages — **Draw**,
-**Collection** and **History** — switched from the bar at the bottom.
+It opens on a start screen with the rules, then runs as four pages — **Draw**,
+**Collection**, **History** and **Fortune** — switched from the bar at the bottom.
 
 | Start screen | Draw | Collection |
 | --- | --- | --- |
@@ -20,6 +20,7 @@ It opens on a start screen with the rules, then runs as three pages — **Draw**
 | [`start.png`](start.png) | The start screen: title, language switch, six rule cards, start button. |
 | [`screenshot.png`](screenshot.png) | The Draw page after three ten-pulls. |
 | [`collection.png`](collection.png) | The Collection page, partly filled in. |
+| [`fortune.png`](fortune.png) | The Fortune page after a few pulls. |
 
 ## Quick start
 
@@ -41,6 +42,7 @@ in the header.
 | Draw | Balance, pity counter and live SSR rate on the left; the ten cards from your latest pull on the right; the rate table and help below. |
 | Collection | All 16 cards; owned ones show their name and how many you have (`×3`), unowned ones stay a grey silhouette with `???` until you draw them. A progress bar counts unique cards. |
 | History | Totals (pulls, R, SR, SSR, actual SSR rate) plus the last 200 draws, newest first, colour-coded per rarity. |
+| Fortune | A reading of your own results: a six-step verdict (大吉 … 凶), a 0–100 luck index with the share of simulated runs you beat, four evidence lines and the verdict scale. Unlocks at two SSRs, because one lucky card proves nothing. |
 
 ## Spec in one table
 
@@ -51,9 +53,10 @@ in the header.
 | Pity | 2% flat for pulls 1–40; +4 points per pull after that; guaranteed at 65 |
 | Ten-pull | guarantees at least one SR or SSR; the forced slot rolls SSR at the current pity rate |
 | Balance | 1000 pulls, single costs 1, ten-pull costs 10 |
-| Pages | start screen → Draw / Collection / History, bottom tab bar |
+| Pages | start screen → Draw / Collection / History / Fortune, bottom tab bar |
 | Saving | `localStorage`: balance, pity counter, totals, owned cards, last 200 history entries |
-| Extras | live SSR rate display, 10,000-draw simulation, EN / 中文 switch, keyboard `1` `2` `3` for tabs, directional page transitions (respects `prefers-reduced-motion`) |
+| Fortune | unlocks at 2 SSR; luck index 0–100 from your SSR/SR/collection numbers against 400 simulated runs of the same length; fixed seed, so it is deterministic |
+| Extras | live SSR rate display, 10,000-draw simulation, EN / 中文 switch, keyboard `1` `2` `3` `4` for tabs, directional page transitions (respects `prefers-reduced-motion`) |
 
 ## Verification
 
@@ -69,6 +72,11 @@ in the same browser clicks through the whole flow — start screen, three ten-pu
 tab switching, collection counts, history rows, save contents, language switch, back
 to the rules — and asserts the visible numbers (20 checks, all passing). A second run
 replays an older save to confirm the collection is rebuilt from history on upgrade.
+
+For the fortune page, saved states were replayed in the same headless browser: 900
+pulls with 30 SSRs reads **Even / 50**, 240 pulls with 9 SSRs reads **中吉 / 69**, a
+save under two SSRs stays locked, and reading the same save twice returns an identical
+verdict and index. Simulating 400 runs of 900 pulls costs about 70 ms at load.
 
 ## Notes
 

@@ -7,8 +7,8 @@ dot (R), a flat shape (SR) or a solid (SSR). No install, no server, no network.
 
 ![The start screen](start.png)
 
-The game has a start screen and three pages — **Draw**, **Collection**, **History**
-— switched with the bar at the bottom of the window.
+The game has a start screen and four pages — **Draw**, **Collection**, **History**,
+**Fortune** — switched with the bar at the bottom of the window.
 
 ---
 
@@ -38,7 +38,7 @@ Both ways give identical behaviour. There is no build step and no dependency.
 ### 2.1 Start screen
 
 The file opens on the start screen: the title, an EN / 中文 switch, and six rule
-cards — how to play, card pool, pity, ten-pull guarantee, the three pages, and where
+cards — how to play, card pool, pity, ten-pull guarantee, the four pages, and where
 the progress is saved. The rules are part of the page, so they can be read before a
 single pull is spent.
 
@@ -89,11 +89,43 @@ streak is visible at a glance.
 The list scrolls inside its own box instead of stretching the page: the summary
 cells and the tab bar stay put while you go through the 200 rows.
 
-### 2.5 Tab bar
+### 2.5 Fortune page
 
-The bottom bar switches between the three pages. It is pinned to the bottom of the
+A reading of your own luck, printed like a fortune slip.
+
+| Area | What it shows |
+| --- | --- |
+| Seal | the verdict, one of six: **大吉 / Great fortune**, **中吉 / Good fortune**, **小吉 / Fair fortune**, **平 / Even**, **末吉 / Late luck**, **凶 / Rough patch** |
+| Luck index | 0–100, with the sentence telling you what share of simulated runs you beat |
+| One-line reading | a short remark that matches the verdict |
+| Evidence | SSR found vs expected, pulls per SSR vs expected, longest streak without an SSR, and collection progress vs expected |
+| Scale | the six verdicts side by side with yours highlighted |
+
+**It unlocks at two SSRs.** With fewer than two the page shows two empty slots, how
+many you already have, and why: a reading built on one lucky card would just be noise.
+
+How the number is worked out — it is not a random compliment:
+
+1. Your saved stats give the real numbers: pulls spent, SSRs, SRs, unique cards, the
+   longest gap between SSRs.
+2. The game replays **400 synthetic runs** of the same length (240 above 600 pulls),
+   using the same rates and the same pity rule, and averages them.
+3. Your SSR count, SR count and collection size are compared with those averages,
+   each in units of the run-to-run spread, and combined into the 0–100 index.
+4. The index picks the verdict; the evidence lines show the comparisons it used.
+
+The simulation uses a fixed seed, so the reading is **deterministic**: close the page,
+reopen it, and the verdict and index are identical for the same results. It updates
+only when your results change — after a pull, the reading is recomputed and can move.
+
+On a narrow window the evidence cards stack into one column and the scale wraps to
+two rows of three.
+
+### 2.6 Tab bar
+
+The bottom bar switches between the four pages. It is pinned to the bottom of the
 window — it never scrolls away, no matter how long the page gets. On a keyboard,
-`1`, `2` and `3` do the same thing.
+`1`, `2`, `3` and `4` do the same thing.
 
 Switching never just cuts: the page you enter fades in and rises a few pixels from
 the side that matches the direction you moved (Draw → History comes in from the
@@ -116,7 +148,7 @@ switched off automatically if your system asks for reduced motion.
 Buttons disable themselves when the balance is too low (fewer than 1 or 10 pulls).
 
 Inside the game the `?` button in the header returns to the rules; the numbers `1`,
-`2`, `3` switch pages.
+`2`, `3`, `4` switch pages.
 
 ---
 
@@ -203,9 +235,9 @@ in storage.
 ## 8. Language
 
 The **EN / 中文** switch — on the start screen and again in the game header —
-changes the whole interface: rule cards, buttons, card names, rate table, history and
-help text. The choice is saved with your progress, so the start screen reopens in the
-language you last used.
+changes the whole interface: rule cards, buttons, card names, rate table, history,
+fortune reading and help text. The choice is saved with your progress, so the start
+screen reopens in the language you last used.
 
 ---
 
@@ -217,6 +249,18 @@ Checked with a simulation harness driving the real draw code:
   a 2% base plus pity.
 - 1,200 ten-pulls: **every batch contained at least one SR or SSR**.
 - Longest gap between SSRs observed: **55 pulls**, below the 65-pull ceiling.
+
+The fortune page was checked the same way, in a real browser, on saved states:
+
+- 900 pulls / 30 SSRs — right on the expectation — read **Even, index 50**.
+- 240 pulls / 9 SSRs read **中吉 / Good fortune**; 100 pulls / 4 SSRs read
+  **Great fortune**, both with the expected values moving with the run length.
+- The same save read twice, with a page switch in between, gave an identical verdict
+  and index; the Chinese switch translated the verdict, the evidence and the tab.
+- A save with 0 SSRs showed the locked state ("0 of 2"), and the 1-SSR case showed
+  one filled slot out of two.
+- Cost: 400 simulated runs of 900 pulls take about 70 ms at page load, and the panel
+  is cached until your results change.
 
 Use **Simulate 10,000** to reproduce a distribution check yourself.
 

@@ -115,6 +115,9 @@
     .rule h3 { font-size: 13px; }
     .rule p { font-size: 11.8px; }
     .rule::after { font-size: 20px; }
+    .tabbar button { font-size: 10.5px; gap: 2px; }
+    .tabbar button svg { width: 20px; height: 20px; }
+    .fort-glyph { font-size: 46px; }
   }
   .side { display: grid; gap: 14px; position: sticky; top: 16px; }
   .main { display: grid; gap: 14px; min-width: 0; }
@@ -309,6 +312,54 @@
   .summary .cell .v.gold { color: var(--gold); }
   .summary .cell .v.blue { color: var(--blue); }
   .hist-full { max-height: min(62vh, 640px); overflow-y: auto; overscroll-behavior: contain; }
+
+  /* ------------------------------------------------------------- fortune */
+  .fort-head { display: flex; align-items: center; gap: 22px; flex-wrap: wrap; }
+  .fort-glyph {
+    font-size: 56px; line-height: 1.06; font-weight: 800; letter-spacing: 1px;
+    background: linear-gradient(135deg, #ffe9a8, #e8b64c 55%, #b9842a);
+    -webkit-background-clip: text; background-clip: text; color: transparent;
+    padding: 2px 2px 6px;
+  }
+  .fort-glyph.locked { background: none; color: #2f3d4e; }
+  .fort-main { flex: 1; min-width: 230px; }
+  .fort-score { display: flex; align-items: baseline; gap: 8px; font-size: 12.5px; color: var(--muted); }
+  .fort-score b { font-size: 27px; color: #eaf1fa; font-variant-numeric: tabular-nums; }
+  .fort-bar { margin: 9px 0 7px; }
+  .fort-sub { font-size: 12px; color: #7b8aa0; line-height: 1.6; }
+  .fort-verdict { margin: 20px 0 6px; font-size: 15px; line-height: 1.7; color: #dbe5f1; }
+  .fort-sign { margin: 0 0 18px; font-size: 13px; line-height: 1.75; color: #93a3b8; }
+  .fort-ev { display: grid; grid-template-columns: repeat(auto-fit, minmax(185px, 1fr)); gap: 10px; }
+  .fort-ev .item { background: #101720; border: 1px solid var(--line-soft); border-radius: 11px; padding: 11px 13px; }
+  .fort-ev .k { font-size: 11.5px; color: var(--muted); }
+  .fort-ev .v { font-size: 15.5px; font-weight: 700; margin-top: 3px; font-variant-numeric: tabular-nums; }
+  .fort-ev .v.good { color: var(--gold); }
+  .fort-ev .v.bad { color: #cf9a9a; }
+  .fort-note { margin-top: 15px; font-size: 11.5px; line-height: 1.65; color: #5f6e83; }
+  .fort-scale { display: grid; grid-template-columns: repeat(6, 1fr); gap: 6px; margin-top: 16px; }
+  .fort-scale .stop {
+    text-align: center; font-size: 11.5px; padding: 7px 4px; border-radius: 8px;
+    border: 1px solid #1e2836; background: #0e141c; color: #66758a;
+  }
+  .fort-scale .stop.on {
+    color: #241a05; font-weight: 700; border-color: #ffe3a3;
+    background: linear-gradient(135deg, #f8d98c, #d9a53f);
+  }
+  .fort-slots { display: flex; gap: 8px; justify-content: center; margin: 12px 0 2px; }
+  .fort-slots i {
+    width: 34px; height: 34px; border-radius: 9px; border: 1px solid #2a3746; background: #0e141c;
+  }
+  .fort-slots i.on {
+    border-color: #e7bd6a; background: linear-gradient(180deg, #3a2c10, #241a08);
+    box-shadow: 0 0 18px -6px #f0c76d;
+  }
+  .fort-lock { text-align: center; padding: 18px 10px 12px; }
+  .fort-lock p { color: var(--muted); font-size: 13.5px; line-height: 1.65; margin: 12px auto; max-width: 460px; }
+  .fort-lock .meter { max-width: 320px; margin: 0 auto 10px; }
+  @media (max-width: 620px) {
+    .fort-scale { grid-template-columns: repeat(3, 1fr); }
+    .fort-scale .stop { font-size: 11px; }
+  }
 
   /* ---------------------------------------------------------------- tab bar */
   .tabbar {
@@ -509,6 +560,14 @@
         <div class="hist hist-full" id="history"></div>
       </div>
     </div>
+
+    <!-- -------------------------------------------------------- tab: fortune -->
+    <div id="tab-fortune" class="tab-panel" hidden>
+      <div class="panel">
+        <h2 data-i18n="fortuneTitle"></h2>
+        <div id="fortuneBody"></div>
+      </div>
+    </div>
   </div>
 
 </div>
@@ -534,6 +593,12 @@
           <path d="M12 8v5l3 2"/><circle cx="12" cy="12" r="8.2"/>
         </svg>
         <span data-i18n="tabHistory"></span>
+      </button>
+      <button type="button" data-tab="fortune" role="tab" aria-selected="false">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M12 3.4l2 5.3 5.6.4-4.3 3.5 1.4 5.4-4.7-3.1-4.7 3.1 1.4-5.4-4.3-3.5 5.6-.4z"/>
+        </svg>
+        <span data-i18n="tabFortune"></span>
       </button>
     </div>
   </nav>
@@ -605,7 +670,7 @@
         { t: "Card pool", d: "16 cards in three rarities — <b>R</b> dots (80%), <b>SR</b> flat shapes (18%), <b>SSR</b> solids (2%). Every card inside a rarity is equally likely." },
         { t: "Pity", d: "No SSR in the first 40 pulls keeps the rate at 2%. From the 41st pull each pull adds <b>+4 points</b>; the 65th is guaranteed." },
         { t: "Ten-pull", d: "A ten-pull always contains at least one <b>SR or SSR</b>. A lucky batch is never downgraded." },
-        { t: "Three pages", d: "<b>Draw</b> for the card stage, <b>Collection</b> to see which of the 16 you own, <b>History</b> for the last 200 pulls and totals. Switch with the bar at the bottom." },
+        { t: "Four pages", d: "<b>Draw</b> for the card stage, <b>Collection</b> for the 16 cards you own, <b>History</b> for the last 200 pulls, <b>Fortune</b> for a reading of your luck. Switch with the bar at the bottom." },
         { t: "Saved locally", d: "Balance, pity counter, collection and history live in this browser's localStorage. Nothing is uploaded." }
       ],
       pullsLeft: "Pulls left", unitPulls: "pulls", rate: "SSR chance now",
@@ -646,7 +711,31 @@
       histBadge: "{n} new",
       tabGacha: "Draw",
       tabCollection: "Collection",
-      tabHistory: "History"
+      tabHistory: "History",
+      tabFortune: "Fortune",
+      fortuneTitle: "Fortune reading",
+      fortLocked: "A reading needs 2 SSR — you have {a} of {b} so far.",
+      fortLockedHint: "The reading is worked out from your own results, so a couple of lucky pulls are needed before it means anything.",
+      fortScore: "Luck index",
+      fortAbove: "Higher than {p}% of {n} simulated runs of the same length",
+      fortTiers: ["Great fortune", "Good fortune", "Fair fortune", "Even", "Late luck", "Rough patch"],
+      fortSigns: [
+        "Gold follows your hand. Keep this pace — the next batch may surprise you.",
+        "A good run, steady with bright spots. Hold the rhythm, don't empty the bank.",
+        "Quiet but kind: a few pieces are still missing from the collection. Take your time.",
+        "Neither lucky nor unlucky. The rates are honest; what is owed will come.",
+        "Slow start, better finish. The pity counter is already helping — stay calm.",
+        "The gold is hiding for now, but pity will rescue you. Breathe, don't mash the button."
+      ],
+      fortEvSsr: "SSR found",
+      fortEvSsrV: "{a} (expected {b})",
+      fortEvAvg: "Pulls per SSR",
+      fortEvAvgV: "{a} (expected {b})",
+      fortEvDrought: "Longest dry streak",
+      fortEvDroughtV: "{a} pulls without an SSR",
+      fortEvColl: "Collection",
+      fortEvCollV: "{a} / 16 (expected {b})",
+      fortNote: "Worked out from your saved results against {n} simulated runs of the same length, using the same rates and pity. It is deterministic: refresh and you get the same reading."
     },
     zh: {
       kicker: "第 05 次课 · NE2303",
@@ -661,7 +750,7 @@
         { t: "卡池", d: "16 张卡分三档——<b>R</b> 点（80%）、<b>SR</b> 二维图形（18%）、<b>SSR</b> 三维图形（2%）。同一档内每张卡概率相同。" },
         { t: "保底", d: "前 40 抽无 SSR 时维持 2%；第 41 抽起每抽 <b>+4 个百分点</b>，第 65 抽必出。" },
         { t: "十连", d: "十连必定包含至少一个 <b>SR 或 SSR</b>；原本就出货的一批不会被降级。" },
-        { t: "三个页面", d: "<b>抽卡</b>看本次结果，<b>图鉴</b>看 16 张卡的收集情况，<b>抽卡记录</b>看最近 200 条与累计统计。用底部按钮切换。" },
+        { t: "四个页面", d: "<b>抽卡</b>看本次结果，<b>图鉴</b>看 16 张卡的收集情况，<b>抽卡记录</b>看最近 200 条，<b>运势</b>按你的成绩解读手气。用底部按钮切换。" },
         { t: "本地存档", d: "抽数、保底计数、图鉴和记录都存在本机浏览器的 localStorage 中，不会上传。" }
       ],
       pullsLeft: "剩余抽数", unitPulls: "抽", rate: "当前 SSR 概率",
@@ -702,7 +791,31 @@
       histBadge: "{n} 条",
       tabGacha: "抽卡",
       tabCollection: "图鉴",
-      tabHistory: "抽卡记录"
+      tabHistory: "抽卡记录",
+      tabFortune: "运势",
+      fortuneTitle: "运势解读",
+      fortLocked: "至少抽到 {b} 个 SSR 才能解读运势——现在是 {a} / {b}。",
+      fortLockedHint: "运势是按你真实的抽卡结果推算的，样本太少会不准，所以先攒两个 SSR 再来。",
+      fortScore: "运气指数",
+      fortAbove: "高于 {p}% 的同长度模拟（共 {n} 局）",
+      fortTiers: ["大吉", "中吉", "小吉", "平", "末吉", "凶"],
+      fortSigns: [
+        "金光应手，欧气正盛。按这个节奏，下一发也值得期待。",
+        "手气不错，稳中带喜。保持节奏，别急着梭哈。",
+        "细水长流，偶有亮点。图鉴还差几块，慢慢补。",
+        "不旺不衰，概率在线。该来的总会来，别上头。",
+        "先苦后甜，运气在攒。保底已经在帮忙，稳住。",
+        "欧气暂时迷路，但保底会救你。深呼吸，别连点。"
+      ],
+      fortEvSsr: "SSR 收获",
+      fortEvSsrV: "{a} 个（期望 {b} 个）",
+      fortEvAvg: "平均出货",
+      fortEvAvgV: "{a} 抽 / 张（期望 {b} 抽）",
+      fortEvDrought: "最长干旱",
+      fortEvDroughtV: "连续 {a} 抽没有 SSR",
+      fortEvColl: "图鉴进度",
+      fortEvCollV: "{a} / 16（期望 {b} 张）",
+      fortNote: "结果由你本地的抽卡数据推算：用同样的概率与保底规则模拟 {n} 场相同抽数的抽卡，再与你的成绩对比。结果是确定的——刷新后读到的还是同一份运势。"
     }
   };
 
@@ -1057,6 +1170,174 @@
     }).join("");
   }
 
+  /* ------------------------------------------------------------- fortune */
+
+  var FORT_MIN_SSR = 2;
+  var fortCache = { key: "", data: null };
+  var POOL_IDX = null;
+
+  function poolIndex() {
+    if (POOL_IDX) return POOL_IDX;
+    POOL_IDX = { R: [], SR: [], SSR: [] };
+    for (var i = 0; i < CARDS.length; i++) POOL_IDX[CARDS[i].rarity].push(i);
+    return POOL_IDX;
+  }
+
+  function mean(list) {
+    var s = 0;
+    for (var i = 0; i < list.length; i++) s += list[i];
+    return list.length ? s / list.length : 0;
+  }
+
+  function stdev(list, m) {
+    var s = 0;
+    for (var i = 0; i < list.length; i++) s += (list[i] - m) * (list[i] - m);
+    return Math.sqrt(s / (list.length || 1)) || 1;
+  }
+
+  function popcount(mask) {
+    var n = 0;
+    while (mask) { mask &= mask - 1; n++; }
+    return n;
+  }
+
+  /* Deterministic PRNG: the expectation must not drift between reloads. */
+  function mulberry32(seed) {
+    return function () {
+      seed |= 0; seed = seed + 0x6D2B79F5 | 0;
+      var t = Math.imul(seed ^ seed >>> 15, 1 | seed);
+      t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t;
+      return ((t ^ t >>> 14) >>> 0) / 4294967296;
+    };
+  }
+
+  /* Plays a synthetic run of the same length with the real rate/pity rules, so
+     the expectation adapts to how many pulls the player has actually spent. */
+  function simulateRuns(pulls, sessions) {
+    var idx = poolIndex();
+    var rng = mulberry32(0x9E3779B9);
+    var ssr = [], sr = [], uniq = [];
+    for (var s = 0; s < sessions; s++) {
+      var counter = 0, a = 0, b = 0, mask = 0;
+      for (var i = 0; i < pulls; i++) {
+        var res = roll(rng, counter);
+        counter = res.counter;
+        if (res.rarity === "SSR") a++;
+        else if (res.rarity === "SR") b++;
+        var list = idx[res.rarity];
+        mask |= 1 << list[Math.floor(rng() * list.length)];
+      }
+      ssr.push(a); sr.push(b); uniq.push(popcount(mask));
+    }
+    return { ssr: ssr, sr: sr, uniq: uniq };
+  }
+
+  function computeFortune() {
+    var pulls = state.used;
+    var ssr = state.stats.SSR || 0;
+    var sr = state.stats.SR || 0;
+    var uniq = 0, i;
+    for (i = 0; i < CARDS.length; i++) if (state.owned[CARDS[i].id]) uniq++;
+
+    var key = pulls + ":" + ssr + ":" + sr + ":" + uniq;
+    if (fortCache.key === key && fortCache.data) return fortCache.data;
+
+    var sessions = pulls > 600 ? 240 : 400;
+    var sim = pulls ? simulateRuns(pulls, sessions) : null;
+
+    var mSsr = sim ? mean(sim.ssr) : 0, dSsr = sim ? stdev(sim.ssr, mSsr) : 1;
+    var mSr = sim ? mean(sim.sr) : 0, dSr = sim ? stdev(sim.sr, mSr) : 1;
+    var mUn = sim ? mean(sim.uniq) : 0, dUn = sim ? stdev(sim.uniq, mUn) : 1;
+
+    var zSsr = (ssr - mSsr) / dSsr;
+    var zSr = (sr - mSr) / dSr;
+    var zUn = (uniq - mUn) / dUn;
+
+    var score = Math.round(50 + 16 * zSsr + 6 * zSr + 8 * zUn);
+    score = Math.max(3, Math.min(97, score));
+
+    var better = 0;
+    if (sim) for (i = 0; i < sim.ssr.length; i++) if (sim.ssr[i] < ssr) better++;
+    var pct = sim ? Math.round(better / sim.ssr.length * 100) : 0;
+
+    var gap = 0, maxGap = 0;
+    for (i = state.history.length - 1; i >= 0; i--) {
+      if (state.history[i].rarity === "SSR") {
+        if (gap > maxGap) maxGap = gap;
+        gap = 0;
+      } else gap++;
+    }
+    if (gap > maxGap) maxGap = gap;
+
+    var tier = score >= 78 ? 0 : score >= 66 ? 1 : score >= 56 ? 2 : score >= 46 ? 3 : score >= 36 ? 4 : 5;
+
+    var data = {
+      pulls: pulls, ssr: ssr, sr: sr, uniq: uniq, score: score, tier: tier, pct: pct,
+      expSsr: mSsr, expSr: mSr, expUniq: mUn,
+      avgGap: ssr ? pulls / ssr : 0,
+      expGap: mSsr ? pulls / mSsr : 0,
+      maxGap: maxGap, sessions: sessions
+    };
+    fortCache = { key: key, data: data };
+    return data;
+  }
+
+  function fmtNum(x, digits) {
+    var n = Math.pow(10, digits === undefined ? 1 : digits);
+    return String(Math.round(x * n) / n);
+  }
+
+  function renderFortune() {
+    var box = document.getElementById("fortuneBody");
+    if (!box) return;
+    var ssr = state.stats.SSR || 0;
+
+    if (ssr < FORT_MIN_SSR) {
+      var slots = "";
+      for (var s = 0; s < FORT_MIN_SSR; s++) slots += "<i" + (s < ssr ? ' class="on"' : "") + "></i>";
+      box.innerHTML = '<div class="fort-lock">' +
+        '<div class="fort-glyph locked">?</div>' +
+        '<div class="fort-slots">' + slots + "</div>" +
+        "<p>" + t("fortLocked").replace("{a}", ssr).replace("{b}", FORT_MIN_SSR) + "</p>" +
+        '<p class="fort-sub">' + t("fortLockedHint") + "</p></div>";
+      return;
+    }
+
+    var f = computeFortune();
+    var tiers = t("fortTiers"), signs = t("fortSigns");
+
+    function tone(actual, expected) {
+      if (actual > expected * 1.05) return " good";
+      if (actual < expected * 0.95) return " bad";
+      return "";
+    }
+
+    var ev = [
+      { k: t("fortEvSsr"), v: t("fortEvSsrV").replace("{a}", f.ssr).replace("{b}", fmtNum(f.expSsr)), cls: tone(f.ssr, f.expSsr) },
+      { k: t("fortEvAvg"), v: t("fortEvAvgV").replace("{a}", f.avgGap ? fmtNum(f.avgGap, 0) : "—").replace("{b}", fmtNum(f.expGap, 0)), cls: tone(f.expGap, f.avgGap) },
+      { k: t("fortEvDrought"), v: t("fortEvDroughtV").replace("{a}", f.maxGap), cls: f.maxGap >= 60 ? " bad" : "" },
+      { k: t("fortEvColl"), v: t("fortEvCollV").replace("{a}", f.uniq).replace("{b}", fmtNum(f.expUniq)), cls: tone(f.uniq, f.expUniq) }
+    ];
+
+    box.innerHTML =
+      '<div class="fort-head">' +
+        '<div class="fort-glyph">' + tiers[f.tier] + "</div>" +
+        '<div class="fort-main">' +
+          '<div class="fort-score">' + t("fortScore") + " <b>" + f.score + "</b> <span>/ 100</span></div>" +
+          '<div class="meter fort-bar"><i class="gold" style="width:' + f.score + '%"></i></div>' +
+          '<div class="fort-sub">' + t("fortAbove").replace("{p}", f.pct).replace("{n}", f.sessions) + "</div>" +
+        "</div>" +
+      "</div>" +
+      '<p class="fort-verdict">' + signs[f.tier] + "</p>" +
+      '<div class="fort-ev">' + ev.map(function (e) {
+        return '<div class="item"><div class="k">' + e.k + '</div><div class="v' + (e.cls || "") + '">' + e.v + "</div></div>";
+      }).join("") + "</div>" +
+      '<div class="fort-scale">' + [5, 4, 3, 2, 1, 0].map(function (i) {
+        return '<div class="stop' + (i === f.tier ? " on" : "") + '">' + tiers[i] + "</div>";
+      }).join("") + "</div>" +
+      '<p class="fort-note">' + t("fortNote").replace("{n}", f.sessions) + "</p>";
+  }
+
   function setHint(text, warn) {
     var h = document.getElementById("hint");
     h.textContent = text;
@@ -1070,6 +1351,7 @@
     renderRates();
     renderHistory();
     renderCollection();
+    renderFortune();
   }
 
   /* ------------------------------------------------------------- actions */
@@ -1125,7 +1407,7 @@
     if (state.left === 0) setHint(t("hintNoPulls"), true);
   }
 
-  var TAB_ORDER = ["gacha", "collection", "history"];
+  var TAB_ORDER = ["gacha", "collection", "history", "fortune"];
   var reduceMotion = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
   function restartAnimation(el, cls) {
@@ -1141,7 +1423,7 @@
     if (from && from !== name) dir = TAB_ORDER.indexOf(name) - TAB_ORDER.indexOf(from);
     currentTab = name;
 
-    ["gacha", "collection", "history"].forEach(function (tab) {
+    ["gacha", "collection", "history", "fortune"].forEach(function (tab) {
       document.getElementById("tab-" + tab).hidden = tab !== name;
     });
 
@@ -1157,6 +1439,7 @@
     }
     if (name === "collection") renderCollection();
     if (name === "history") renderHistory();
+    if (name === "fortune") renderFortune();
     window.scrollTo({ top: 0, behavior: "auto" });
   }
 
@@ -1235,6 +1518,7 @@
       if (e.key === "1") switchTab("gacha");
       if (e.key === "2") switchTab("collection");
       if (e.key === "3") switchTab("history");
+      if (e.key === "4") switchTab("fortune");
     });
   }
 
