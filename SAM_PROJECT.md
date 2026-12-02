@@ -11,16 +11,26 @@
 | ----- | ----------- | ------ | ------ |
 | 1 | _not submitted_ | — | — |
 | 2 | _not submitted_ | — | — |
-| 3 | Week 3 progress check-in | in progress | [`class-03/`](class-03/) |
+| 3 | Week 3 progress check-in | done | [`class-03/`](class-03/) |
 | 4 | Python basics practice | done | [`class-04/`](class-04/) |
 | 5 | Gacha simulator (single-file web app) | done | [`class-05/`](class-05/) |
-| 6 | _pending_ | — | [`class-06/`](class-06/) |
+| 6 | **Final build** — gacha simulator, review applied | done | [`class-06/`](class-06/) |
 | 7 | _pending_ | — | [`class-07/`](class-07/) |
 | 8 | _pending_ | — | [`class-08/`](class-08/) |
 | 9 | _pending_ | — | [`class-09/`](class-09/) |
 | 10 | _pending_ | — | [`class-10/`](class-10/) |
 
 Status values: `done` / `in progress` / `—` (not started).
+
+## Final build
+
+The submission is the class 06 folder: a single-file gacha simulator with a start screen,
+four pages (Draw, Collection, History, Fortune), dust exchange, a versioned save and a
+self-test.
+
+- Play: [`class-06/SAM_CLASS_06_GACHA.html`](class-06/SAM_CLASS_06_GACHA.html) (or [`index.html`](index.html))
+- Read: [`class-06/README.md`](class-06/README.md) · [`class-06/SAM_CLASS_06_NOTES.md`](class-06/SAM_CLASS_06_NOTES.md)
+- Check: open the game with `?selftest=1`, or `node class-06/selftest.js`
 
 ## How to submit
 
