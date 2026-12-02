@@ -34,9 +34,8 @@ side: the result of the last pull, then the rate table.
 - A **NEW** badge marks a card you had never owned before this batch.
 - On a phone the result sits directly under the balance: pulling scrolls it into view, the
   buttons stay docked above the tab bar.
-
-- **Start game** cross-fades into the Draw page over ~0.7 s: the poster lifts and blurs
-  out, the game fades in from below, then the tab bar slides up. With
+- **Start game** morphs the poster's five cards into the Draw page over ~1.15 s: they
+  gather, flip to their backs, then fly into the stage while the game fades up. With
   `prefers-reduced-motion` the swap is instant.
 
 ### Collection

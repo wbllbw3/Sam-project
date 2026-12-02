@@ -31,13 +31,18 @@ reworked against `Gacha_Simulator_改进建议 (1).docx`.
 
 ## Start → draw hand-off
 
-- The start screen no longer cuts to the game. Pressing **Start game** cross-fades:
-  the poster drifts up and blurs out while its five cards lift away (60 ms stagger),
-  the game fades in on top from 20 px below with a short focus pull, its panels stagger
-  in by 60 ms, and the tab bar slides up last.
-- A soft gold veil flashes once at the hand-over so the two screens never both look flat.
-- Total run 660 ms; the swap happens after the fade, so there is no empty frame and no
-  scroll jump. `prefers-reduced-motion` skips all of it and swaps instantly.
+- The start screen no longer cuts to the game. Pressing **Start game** runs a card morph:
+  the five poster cards are cloned into a fixed layer, gather to a stack, flip to their
+  backs (gold diamond), then fly into the stage's ghost card row while the real game fades
+  up underneath. The poster copy fades from 250 ms so it never disappears before the cards
+  have left it.
+- The run is driven by one `requestAnimationFrame` clock and is laid out in absolute pixels,
+  so it does not disturb the page flow: no scroll jump, no reflow, no empty frame. The shell
+  is a fixed overlay for the 1150 ms it lasts, then everything is put back to normal.
+- A soft gold bloom peaks at 620 ms under the landing, and the game's panels and tab bar
+  stagger in from 430 / 660 ms so the hand-over never looks like two flat screens cut together.
+- On narrow screens the cards gather over the poster instead of the page centre, so the
+  stack never crosses the headline. `prefers-reduced-motion` skips all of it and swaps instantly.
 
 ## Pulling
 

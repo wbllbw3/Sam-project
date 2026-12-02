@@ -416,60 +416,49 @@
 
   @media (prefers-reduced-motion: reduce) {
     .tab-panel.anim-in, #startScreen.anim-in, #gameScreen.anim-in, #startScreen.anim-out,
-    .start.leaving, .start.leaving .fan-card, .start.leaving .start-copy, .start.leaving .start-head,
-    #gameScreen.anim-enter, #gameScreen.anim-enter .side > .panel, #gameScreen.anim-enter .main > .panel,
-    .tabbar.anim-enter, .veil.on,
+    #gameScreen.hud-enter .side > .panel, #gameScreen.hud-enter .main > .panel,
+    .tabbar.anim-enter,
     .tabbar button[aria-selected="true"] svg, .tabbar button[aria-selected="true"]::before { animation: none !important; }
-    .start.leaving { opacity: 0; }
   }
 
-  /* ------------------------------------------------ start → draw hand-off
-     The start screen dissolves upward while the game fades in on top of it, so
-     there is never an empty frame between the two. The tab bar follows last. */
-  .fan-card {
-    transition: translate .46s cubic-bezier(.22, .9, .3, 1), opacity .40s ease, box-shadow .3s ease;
+  /* ---------------------------------------- start → draw: the deck hand-off
+     The five poster cards gather into a stack, flip to card backs, fly to the
+     stage and dissolve into a flash; the game then settles behind them.
+     Driven in JS over ~1.05 s so every step shares one clock. */
+  .start.morphing { pointer-events: none; }
+  .start.morphing .fan-card { opacity: 0; }
+  .morph-layer { position: fixed; inset: 0; z-index: 60; pointer-events: none; }
+  .morph-card {
+    position: absolute; top: 0; left: 0; border-radius: 14px; overflow: hidden;
+    background: linear-gradient(175deg, #1a2331, #121923); border: 1px solid #2b3a4d;
+    box-shadow: 0 26px 48px -30px #000; will-change: transform, opacity;
   }
-  .start-copy, .start-head { transition: opacity .32s ease .04s, translate .46s cubic-bezier(.22, .9, .3, 1); }
-  .start.leaving { animation: startLeave .34s cubic-bezier(.4, 0, .6, 1) both; pointer-events: none; }
-  .start.leaving .start-copy, .start.leaving .start-head { opacity: 0; translate: 0 -12px; }
-  .start.leaving .fan-card { opacity: 0; }
-  .start.leaving .fan-card.f1 { translate: -30px -20px; transition-delay: .07s; }
-  .start.leaving .fan-card.f2 { translate: -14px -30px; transition-delay: .04s; }
-  .start.leaving .fan-card.f3 { translate: 0 -46px; transition-delay: 0s; }
-  .start.leaving .fan-card.f4 { translate: 14px -30px; transition-delay: .04s; }
-  .start.leaving .fan-card.f5 { translate: 30px -20px; transition-delay: .07s; }
-  @keyframes startLeave {
-    0%   { opacity: 1; transform: none; filter: blur(0); }
-    45%  { opacity: .62; }
-    100% { opacity: 0; transform: scale(1.02) translateY(-10px); filter: blur(6px); }
+  .morph-face { position: absolute; inset: 0; display: grid; place-items: center; }
+  .morph-face svg { width: 74%; height: 66%; }
+  .morph-back {
+    position: absolute; inset: 0; opacity: 0; border-radius: 13px; display: grid; place-items: center;
+    background: radial-gradient(120% 90% at 50% 0%, #22303f, #141c27 62%), linear-gradient(160deg, #1b2534, #131a25);
+    border: 1px solid #31435a;
+  }
+  .morph-back svg { width: 44%; height: 44%; color: #f3c969; opacity: .5; }
+  .flash {
+    position: fixed; inset: 0; z-index: 64; pointer-events: none; opacity: 0;
+    background: radial-gradient(540px 400px at 50% 44%, rgba(243, 201, 105, .5), rgba(243, 201, 105, 0) 72%);
   }
 
-  @keyframes stageIn {
-    0%   { opacity: 0; transform: translateY(20px) scale(.988); filter: blur(5px); }
-    55%  { opacity: 1; }
-    100% { opacity: 1; transform: none; filter: blur(0); }
-  }
-  @keyframes riseIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
+  @keyframes riseIn { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: none; } }
   @keyframes barUp { from { opacity: 0; transform: translateY(22px); } to { opacity: 1; transform: none; } }
 
-  #gameScreen.anim-enter { animation: stageIn .58s .07s cubic-bezier(.16, .84, .3, 1) both; }
   #gameScreen.overlay-enter { position: fixed; inset: 0; z-index: 45; overflow: hidden auto; }
-  #gameScreen.anim-enter .side > .panel,
-  #gameScreen.anim-enter .main > .panel { animation: riseIn .5s cubic-bezier(.16, .84, .3, 1) both; }
-  #gameScreen.anim-enter .side > .panel:nth-child(1) { animation-delay: .12s; }
-  #gameScreen.anim-enter .side > .panel:nth-child(2) { animation-delay: .18s; }
-  #gameScreen.anim-enter .side > .panel:nth-child(3) { animation-delay: .24s; }
-  #gameScreen.anim-enter .side > .panel:nth-child(4) { animation-delay: .30s; }
-  #gameScreen.anim-enter .main > .panel:nth-child(1) { animation-delay: .08s; }
-  #gameScreen.anim-enter .main > .panel:nth-child(2) { animation-delay: .18s; }
+  #gameScreen.hud-enter .side > .panel,
+  #gameScreen.hud-enter .main > .panel { animation: riseIn .52s cubic-bezier(.16, .84, .3, 1) both; }
+  #gameScreen.hud-enter .side > .panel:nth-child(1) { animation-delay: .02s; }
+  #gameScreen.hud-enter .side > .panel:nth-child(2) { animation-delay: .07s; }
+  #gameScreen.hud-enter .side > .panel:nth-child(3) { animation-delay: .12s; }
+  #gameScreen.hud-enter .side > .panel:nth-child(4) { animation-delay: .17s; }
+  #gameScreen.hud-enter .main > .panel:nth-child(1) { animation-delay: 0s; }
+  #gameScreen.hud-enter .main > .panel:nth-child(2) { animation-delay: .08s; }
   .tabbar.anim-enter { animation: barUp .44s cubic-bezier(.16, .84, .3, 1) both; }
-
-  .veil {
-    position: fixed; inset: 0; z-index: 70; pointer-events: none; opacity: 0;
-    background: radial-gradient(720px 460px at 50% 62%, rgba(243, 201, 105, .15), transparent 68%);
-  }
-  .veil.on { animation: veilFlash .8s ease-out both; }
-  @keyframes veilFlash { 0% { opacity: 0; } 22% { opacity: 1; } 100% { opacity: 0; } }
 
 
   /* ============================================================ class 06 ===
@@ -879,7 +868,8 @@
 
   <div class="toast" id="toast" role="status" hidden></div>
 
-<div class="veil" id="veil" hidden aria-hidden="true"></div>
+<div class="morph-layer" id="morphLayer" aria-hidden="true"></div>
+<div class="flash" id="flash" aria-hidden="true"></div>
 
   <nav class="tabbar" role="tablist" aria-label="Sections" hidden>
     <div class="tabs">
@@ -2281,14 +2271,21 @@
   function showStart() {
     var start = document.getElementById("startScreen");
     var game = document.getElementById("gameScreen");
-    var veil = document.getElementById("veil");
+    var bar = document.querySelector(".tabbar");
+    var layer = document.getElementById("morphLayer");
+    var flash = document.getElementById("flash");
+    cancelEntrance();
     start.hidden = false;
-    start.classList.remove("leaving");
+    start.classList.remove("morphing");
+    start.style.opacity = "";
+    start.style.transform = "";
     game.hidden = true;
-    game.classList.remove("overlay-enter", "anim-enter");
-    document.querySelector(".tabbar").hidden = true;
-    document.querySelector(".tabbar").classList.remove("anim-enter");
-    if (veil) { veil.hidden = true; veil.classList.remove("on"); }
+    game.classList.remove("overlay-enter", "hud-enter");
+    game.style.opacity = "";
+    bar.hidden = true;
+    bar.classList.remove("anim-enter");
+    if (layer) layer.innerHTML = "";
+    if (flash) flash.style.opacity = "0";
     closeModal();
     applyI18n();
     renderFan();
@@ -2297,16 +2294,29 @@
     restartAnimation(start, "anim-in");
   }
 
+  /* ------------------------------- start → draw: gather, flip, fly, flash */
+  var entranceRaf = 0, ENTRANCE_MS = 1150;
+
+  function cancelEntrance() {
+    if (entranceRaf) { cancelAnimationFrame(entranceRaf); entranceRaf = 0; }
+  }
+  function clamp01(v) { return v < 0 ? 0 : v > 1 ? 1 : v; }
+  function lerp(a, b, t) { return a + (b - a) * t; }
+  function easeOutCubic(t) { return 1 - Math.pow(1 - t, 3); }
+  function easeInOutCubic(t) { return t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2; }
+
   function enterGame() {
     var start = document.getElementById("startScreen");
     var game = document.getElementById("gameScreen");
     var bar = document.querySelector(".tabbar");
-    var veil = document.getElementById("veil");
+    var layer = document.getElementById("morphLayer");
+    var flash = document.getElementById("flash");
     var target = state.activeTab || "gacha";
 
-    if (reduceMotion || !start) {
-      renderAll();
-      renderResults(lastCards, []);
+    renderAll();
+    renderResults(lastCards, []);
+
+    if (reduceMotion || !layer) {
       start.hidden = true;
       game.hidden = false;
       bar.hidden = false;
@@ -2314,38 +2324,131 @@
       return;
     }
 
-    /* Build the next screen underneath, then cross-fade: the game fades in on
-       top of the start screen (temporarily fixed) while the start screen drifts
-       up and its cards lift away. No empty frame in between. */
-    renderAll();
-    renderResults(lastCards, []);
+    var cards = [].slice.call(document.querySelectorAll("#startFan .fan-card"));
+    if (!cards.length) {
+      start.hidden = true;
+      game.hidden = false;
+      bar.hidden = false;
+      switchTab(target, { silent: true });
+      return;
+    }
+    var geo = cards.map(function (c) {
+      var r = c.getBoundingClientRect();
+      var m = getComputedStyle(c).transform;
+      var ang = 0;
+      if (m && m !== "none") {
+        var mm = m.match(/matrix\(([^)]+)\)/);
+        if (mm) {
+          var v = mm[1].split(",").map(Number);
+          ang = Math.atan2(v[1], v[0]) * 180 / Math.PI;
+        }
+      }
+      return {
+        w: c.offsetWidth, h: c.offsetHeight,
+        left: r.left + r.width / 2 - c.offsetWidth / 2,
+        top: r.top + r.height / 2 - c.offsetHeight / 2,
+        rot: ang
+      };
+    });
+
+    var narrow = window.innerWidth < 700;
+    var fanCx = 0, fanCy = 0;
+    geo.forEach(function (g) { fanCx += g.left + g.w / 2; fanCy += g.top + g.h / 2; });
+    fanCx /= geo.length; fanCy /= geo.length;
+
     game.hidden = false;
     game.classList.add("overlay-enter");
-    restartAnimation(game, "anim-enter");
-    start.classList.remove("anim-in");
-    start.classList.add("leaving");
+    game.style.opacity = "0";
+    switchTab(target, { silent: true });
 
-    if (veil) {
-      veil.hidden = false;
-      veil.classList.remove("on");
-      void veil.offsetWidth;
-      veil.classList.add("on");
+    var stage = document.querySelector(".stage");
+    var sr = stage ? stage.getBoundingClientRect() : null;
+    var deckX = sr ? sr.left + sr.width / 2 : window.innerWidth / 2;
+    var deckY = sr ? sr.top + Math.min(sr.height * 0.45, 200) : window.innerHeight * 0.34;
+
+    layer.innerHTML = "";
+    layer.style.transform = "";
+    layer.style.opacity = "1";
+    var faces = [], backs = [];
+    var clones = cards.map(function (c, i) {
+      var g = geo[i];
+      var el = document.createElement("div");
+      el.className = "morph-card";
+      el.style.width = g.w + "px";
+      el.style.height = g.h + "px";
+      el.innerHTML = '<div class="morph-face">' + c.innerHTML + "</div>" +
+        '<div class="morph-back"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linejoin="round">' +
+        '<path d="M12 2l7 10-7 10L5 12z"/><path d="M12 6.5l3.6 5.5-3.6 5.5-3.6-5.5z" opacity=".55"/></svg></div>';
+      layer.appendChild(el);
+      faces.push(el.querySelector(".morph-face"));
+      backs.push(el.querySelector(".morph-back"));
+      return el;
+    });
+    start.classList.remove("anim-in");
+    start.classList.add("morphing");
+    start.style.opacity = "1";
+
+    var t0 = -1, hudOn = false, barOn = false;
+
+    function finish() {
+      cancelEntrance();
+      layer.innerHTML = "";
+      layer.style.transform = "";
+      layer.style.opacity = "1";
+      start.hidden = true;
+      start.classList.remove("morphing");
+      start.style.opacity = "";
+      start.style.transform = "";
+      game.classList.remove("overlay-enter", "hud-enter");
+      game.style.opacity = "1";
+      bar.hidden = false;
+      if (flash) flash.style.opacity = "0";
+      window.scrollTo(0, 0);
+      setTimeout(function () { game.style.opacity = ""; bar.classList.remove("anim-enter"); }, 520);
     }
 
-    setTimeout(function () {
-      start.hidden = true;
-      start.classList.remove("leaving");
-      game.classList.remove("overlay-enter", "anim-enter");
-      window.scrollTo(0, 0);
-      bar.hidden = false;
-      restartAnimation(bar, "anim-enter");
-      switchTab(target, { silent: true });
-    }, 660);
+    function frame(now) {
+      if (t0 < 0) t0 = now;
+      var t = now - t0;
 
-    setTimeout(function () {
-      if (veil) { veil.hidden = true; veil.classList.remove("on"); }
-      bar.classList.remove("anim-enter");
-    }, 1120);
+      var e = clamp01((t - 250) / 250);
+      start.style.opacity = String(1 - e);
+      start.style.transform = "scale(" + (1 - 0.02 * e) + ")";
+
+      for (var i = 0; i < clones.length; i++) {
+        var g = geo[i], el = clones[i];
+        var q = easeInOutCubic(clamp01((t - 40 - i * 30) / 380));
+        var stackX = narrow ? fanCx - g.w / 2 + (i - 2) * 1.6 : window.innerWidth / 2 - g.w / 2 + (i - 2) * 1.6;
+        var stackY = narrow ? fanCy - g.h / 2 - i * 2.6 : window.innerHeight * 0.46 - g.h / 2 - i * 2.6;
+        var flip = easeInOutCubic(clamp01((t - 320) / 180));
+        el.style.transform = "translate3d(" + lerp(g.left, stackX, q) + "px," +
+          lerp(g.top, stackY, q) + "px,0) rotate(" + (lerp(g.rot, (i - 2) * 2.2, q) + 90 * flip) + "deg) scale(" +
+          lerp(1, 0.86, q) + ")";
+        var bp = easeOutCubic(clamp01((t - 320) / 170));
+        faces[i].style.opacity = String(1 - bp);
+        backs[i].style.opacity = String(bp);
+      }
+
+      var fly = easeInOutCubic(clamp01((t - 480) / 320));
+      layer.style.transform = "translate3d(" + (deckX - window.innerWidth / 2) * fly + "px," +
+        (deckY - window.innerHeight * 0.46) * fly + "px,0) scale(" + (1 - 0.2 * fly) + ")";
+      layer.style.opacity = String(1 - clamp01((t - 700) / 160));
+
+      game.style.opacity = String(easeOutCubic(clamp01((t - 380) / 320)));
+      if (flash) flash.style.opacity = String(0.32 * Math.max(0, 1 - Math.abs(t - 620) / 140));
+      if (!hudOn && t > 430) { hudOn = true; game.classList.add("hud-enter"); }
+      if (!barOn && t > 660) { barOn = true; bar.hidden = false; bar.classList.add("anim-enter"); }
+
+    }
+
+    function loop(now) {
+      frame(now);
+      if (now - t0 < ENTRANCE_MS) entranceRaf = requestAnimationFrame(loop);
+      else finish();
+    }
+
+    cancelEntrance();
+    entranceRaf = requestAnimationFrame(loop);
   }
 
   /* --------------------------------------------------------------- boot */
