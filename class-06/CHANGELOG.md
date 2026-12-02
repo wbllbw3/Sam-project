@@ -29,6 +29,16 @@ reworked against `Gacha_Simulator_改进建议 (1).docx`.
 - One lede, three bullets, one button (**Start game** / **Continue · 920**).
 - The six rules moved into a **Full rules** drawer; the `?` button in the header reopens it.
 
+## Start → draw hand-off
+
+- The start screen no longer cuts to the game. Pressing **Start game** cross-fades:
+  the poster drifts up and blurs out while its five cards lift away (60 ms stagger),
+  the game fades in on top from 20 px below with a short focus pull, its panels stagger
+  in by 60 ms, and the tab bar slides up last.
+- A soft gold veil flashes once at the hand-over so the two screens never both look flat.
+- Total run 660 ms; the swap happens after the fade, so there is no empty frame and no
+  scroll jump. `prefers-reduced-motion` skips all of it and swaps instantly.
+
 ## Pulling
 
 - Cards animate with a 45 ms stagger; the SSR frame sweeps gold once instead of spinning

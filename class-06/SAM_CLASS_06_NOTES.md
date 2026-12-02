@@ -35,6 +35,10 @@ side: the result of the last pull, then the rate table.
 - On a phone the result sits directly under the balance: pulling scrolls it into view, the
   buttons stay docked above the tab bar.
 
+- **Start game** cross-fades into the Draw page over ~0.7 s: the poster lifts and blurs
+  out, the game fades in from below, then the tab bar slides up. With
+  `prefers-reduced-motion` the swap is instant.
+
 ### Collection
 
 All 16 cards. Owned cards show a name and `×n`; missing ones stay a grey silhouette with
