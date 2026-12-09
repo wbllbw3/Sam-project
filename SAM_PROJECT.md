@@ -15,7 +15,7 @@
 | 4 | Python basics practice | done | [`class-04/`](class-04/) |
 | 5 | Gacha simulator (single-file web app) | done | [`class-05/`](class-05/) |
 | 6 | **Final build** — gacha simulator, review applied | done | [`class-06/`](class-06/) |
-| 7 | OOP, types and classes — written answers + runnable demos | done | [`class-07/`](class-07/) |
+| 7 | OOP, types, classes and the three has-a links — answers + runnable demos | done | [`class-07/`](class-07/) |
 | 8 | _pending_ | — | [`class-08/`](class-08/) |
 | 9 | _pending_ | — | [`class-09/`](class-09/) |
 | 10 | _pending_ | — | [`class-10/`](class-10/) |

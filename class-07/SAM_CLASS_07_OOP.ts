@@ -2,7 +2,7 @@
  * NE2303 - Class 07 (TypeScript mirror)
  * Sam / 202384014099
  *
- * The same four answers as SAM_CLASS_07_OOP.java, written in the language my
+ * The same answers as SAM_CLASS_07_OOP.java, written in the language my
  * project actually uses. The difference worth noticing: TypeScript keeps the
  * types only while it checks the file - they are erased before it runs - while
  * Java keeps them in the compiled class files.
@@ -77,6 +77,75 @@ class Deck {
   }
 }
 
+// ---------------------------------------------------------------- question 5
+// The three "has-a" links, strongest last. The difference is ownership.
+
+class Card {
+  readonly name: string;
+  readonly rarity: string;
+
+  constructor(name: string, rarity: string) {
+    this.name = name;
+    this.rarity = rarity;
+  }
+
+  toString(): string {
+    return `${this.rarity} ${this.name}`;
+  }
+}
+
+// Composition: the pool builds its own cards in its constructor and owns them.
+class Pool {
+  private readonly cards: Card[];
+
+  constructor() {
+    this.cards = [new Card("Cube", "SSR"), new Card("Star", "SR"), new Card("Circle", "R")];
+  }
+
+  card(index: number): Card {
+    return this.cards[index];
+  }
+
+  size(): number {
+    return this.cards.length;
+  }
+}
+
+// Aggregation: it is handed cards that already exist; it does not own them.
+class CardCollection {
+  private readonly cards: Card[] = [];
+
+  add(card: Card): void {
+    this.cards.push(card);
+  }
+
+  size(): number {
+    return this.cards.length;
+  }
+
+  names(): string {
+    return this.cards.map((card) => card.name).join(", ");
+  }
+}
+
+// Association: the weakest link - a reference between two independent objects.
+class Player {
+  private readonly name: string;
+  private rival: Player | null = null;
+
+  constructor(name: string) {
+    this.name = name;
+  }
+
+  setRival(other: Player): void {
+    this.rival = other;
+  }
+
+  getRivalName(): string {
+    return this.rival ? this.rival.name : "none";
+  }
+}
+
 // Two objects of the same class, each with its own state.
 const tom = new Cat("Tom");
 const mimi = new Cat("Mimi");
@@ -97,3 +166,20 @@ deck.spend(10);
 deck.spend(1);
 console.log(`deck: ${deck.getPullsLeft()} pulls left, ${deck.getSinceSsr()} since the last SSR`);
 console.log(`deck.canPull(1000) -> ${deck.canPull(1000)}`);
+
+// Composition: the pool creates the cards, so the cards are part of it.
+const pool = new Pool();
+console.log(`pool owns ${pool.size()} cards: ${pool.card(0)}, ${pool.card(1)}, ${pool.card(2)}`);
+
+// Aggregation: the collection is handed cards that already exist.
+const mine = new CardCollection();
+mine.add(pool.card(0));
+mine.add(pool.card(1));
+console.log(`collection holds ${mine.size()} cards: ${mine.names()} (it did not create them)`);
+
+// Association: two players know each other; neither owns the other.
+const sam = new Player("Sam");
+const eric = new Player("Eric");
+sam.setRival(eric);
+console.log(`sam's rival: ${sam.getRivalName()} (a reference, not a part)`);
+console.log(`eric's rival: ${eric.getRivalName()} (the link can be one-way)`);

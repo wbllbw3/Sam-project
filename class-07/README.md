@@ -1,6 +1,6 @@
 # Class 07 — Objects, types and classes
 
-Four questions from the board, answered in my own words, plus two runnable files that show
+The questions from the board, answered in my own words, plus two runnable files that show
 each answer: `SAM_CLASS_07_OOP.java` (the shape drawn on the whiteboard — `IJump`, `Animal`,
 `Cat`) and `SAM_CLASS_07_OOP.ts` (the same design in the language my project uses).
 
@@ -20,6 +20,10 @@ tom and mimi are two objects of the class Cat.
 tom == mimi -> false (different identity)
 deck: 989 pulls left, 11 since the last SSR
 deck.canPull(1000) -> false
+pool owns 3 cards: SSR Cube, SR Star, R Circle
+collection holds 2 cards: Cube, Star (it did not create them)
+sam's rival: Eric (a reference, not a part)
+eric's rival: none (the link can be one-way)
 ```
 
 ## 1) What is OOP?
@@ -117,12 +121,66 @@ the history array is an object (`{ id, name, rarity, at }`), while `CARDS` — t
 sixteen definitions — is closer to a class-level constant: data that describes the kinds, not
 the things.
 
+## 5) Association / Aggregation / Composition?
+
+All three are "has-a" links between objects. They differ in **ownership**: who creates the
+other object, and what happens to it when this one disappears. The quick test is: *if the
+whole is gone, is the part still something other code may hold?*
+
+| | Association | Aggregation | Composition |
+| --- | --- | --- | --- |
+| What it means | "knows about" / uses | "has a set of", parts built elsewhere | "owns", parts built by itself |
+| Lifetime | fully independent | parts outlive the whole | parts die with the whole |
+| Who creates the part | nobody in particular | somebody else | the whole |
+| UML | plain line | hollow diamond | filled diamond |
+| Everyday picture | a phone call between two people | a team roster | a heart inside a body |
+| In the demo | `Player.rival` | `CardCollection` | `Pool` |
+
+```java
+class Pool {                        // composition: builds and owns its cards
+    private final Card[] cards;
+    Pool() { cards = new Card[]{ new Card("Cube", "SSR"), ... }; }
+}
+
+class CardCollection {              // aggregation: cards arrive from outside
+    void add(Card card) { cards.add(card); }
+}
+
+class Player {                      // association: just a reference to a peer
+    private Player rival;
+    void setRival(Player other) { this.rival = other; }
+}
+```
+
+Three questions that decide it in real code:
+
+1. **Does the part make sense on its own?** A card does, a heart does not.
+2. **Who creates it?** If the whole does, it is composition; if it arrives as a parameter or
+   from a factory, it is aggregation or association.
+3. **Can two wholes share the same part?** If yes, it cannot be composition — you cannot own
+   something someone else also owns.
+
+Why the vocabulary earns its place: lifetime decides who is responsible when something
+breaks. In Java and JavaScript the garbage collector keeps an object alive while *anybody*
+still references it, so a composition mistake quietly turns into a leak, and an aggregation
+mistake turns into code holding a card that the pool already threw away. In C++ the same
+distinction is written out loud: composition means my destructor deletes the parts.
+
+The weakest cousin, for completeness: **dependency** — a method that takes another object as
+a parameter, uses it for one call and forgets it. That is `Deck.spend(int)` taking a number:
+no field, no lifetime, no arrow worth drawing.
+
+How this shows up in my project: `CARDS` is class-level data (the sixteen definitions, like a
+pool), every drawn card in `history` is a small value object that the stage, the collection
+and the history view all read (aggregation in spirit), and the save object *composes* its
+`stats` and `history` — they were created by it, and they mean nothing without it.
+
 ## Files
 
 | File | What it is |
 | --- | --- |
-| [`SAM_CLASS_07_OOP.java`](SAM_CLASS_07_OOP.java) | The lecture's design in Java: interface, abstract class, inheritance, plus a `Deck` class with private counters. |
-| [`SAM_CLASS_07_OOP.ts`](SAM_CLASS_07_OOP.ts) | The same design in TypeScript, with the type annotations my project's language uses. |
+| [`SAM_CLASS_07_OOP.java`](SAM_CLASS_07_OOP.java) | The lecture's design in Java: interface, abstract class, inheritance, a `Deck` with private counters, and the three has-a links. |
+| [`SAM_CLASS_07_OOP.ts`](SAM_CLASS_07_OOP.ts) | The same design and the same output in TypeScript, with the type annotations my project's language uses. |
 
 `*.class` files are build output and are git-ignored.
 
