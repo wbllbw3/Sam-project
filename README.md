@@ -26,6 +26,7 @@ no build step and no network calls.
 | [`class-06/README.md`](class-06/README.md) | What the final build does, what changed, how it was checked. |
 | [`class-06/SAM_CLASS_06_NOTES.md`](class-06/SAM_CLASS_06_NOTES.md) | User guide and developer notes: pages, rates, dust, save format, tests. |
 | [`class-06/CHANGELOG.md`](class-06/CHANGELOG.md) | Item-by-item response to the review notes for class 05. |
+| [`class-07/`](class-07/) | OOP / types / class / object — written answers, same demo in Java and TypeScript. |
 | [`class-06/selftest.js`](class-06/selftest.js) | `node selftest.js` — independent check of the draw maths. |
 | [`class-05/`](class-05/) | The previous build, kept for comparison: same game before the review. |
 | [`class-04/`](class-04/) | Python basics practice. |
@@ -33,7 +34,7 @@ no build step and no network calls.
 | [`docs/project-overview.md`](docs/project-overview.md) | Stack, architecture diagrams and local setup notes. |
 | [`SAM_PROJECT.md`](SAM_PROJECT.md) | Deliverables tracker, one row per class, and the submission rules. |
 
-`class-07/` … `class-10/` are placeholders for the remaining sessions.
+`class-08/` … `class-10/` are placeholders for the remaining sessions.
 
 ## What the final build includes
 

@@ -1,0 +1,136 @@
+# Class 07 — Objects, types and classes
+
+Four questions from the board, answered in my own words, plus two runnable files that show
+each answer: `SAM_CLASS_07_OOP.java` (the shape drawn on the whiteboard — `IJump`, `Animal`,
+`Cat`) and `SAM_CLASS_07_OOP.ts` (the same design in the language my project uses).
+
+```bash
+cd class-07
+javac -encoding UTF-8 SAM_CLASS_07_OOP.java && java SAM_CLASS_07_OOP   # Java 21
+node SAM_CLASS_07_OOP.ts                                               # Node 23+
+```
+
+Both print the same thing:
+
+```text
+Tom says meow
+Mimi says meow
+Tom jumps onto the desk.
+tom and mimi are two objects of the class Cat.
+tom == mimi -> false (different identity)
+deck: 989 pulls left, 11 since the last SSR
+deck.canPull(1000) -> false
+```
+
+## 1) What is OOP?
+
+Object-oriented programming means the program is built out of **objects** — small things that
+carry their own data *and* the operations on that data — instead of one long list of
+instructions working on shared variables. You describe the kinds of things you have (classes),
+then create as many of them as you need and let them talk to each other.
+
+The part that matters is the four words that usually come with it:
+
+| Word | What it means in practice | Where it is in the demo |
+| --- | --- | --- |
+| **Encapsulation** | state is private; outside code goes through methods | `Animal.name` is `private`, read through `getName()`; `Deck.pullsLeft` can only change through `spend()` |
+| **Abstraction** | expose the *what*, hide the *how* | `interface Jumpable` promises `doJump()` and says nothing about how |
+| **Inheritance** | share the common part, override the rest | `Cat extends Animal` keeps the name and `describe()`, replaces `sound()` |
+| **Polymorphism** | one call, different behaviour per type | `Animal[] zoo; zoo[i].describe()` prints a cat or a dog without asking which |
+
+The benefit I actually feel: the rules of the game live in one place. In this demo the deck
+owns `pullsLeft` and `sinceSsr`, and `spend()` refuses to go below zero. Move those two numbers
+out into plain globals that any function may write, and the invariant "pulls left never goes
+negative, pity never counts a pull twice" stops being something the language helps me keep.
+That is the trade OOP is asking for: a little ceremony, in exchange for one owner per rule.
+
+## 2) What is a typed programming language?
+
+A typed language gives every value, field, parameter and return value a **type**, and checks
+those types *before* the program runs — at compile time, not at the moment the line executes.
+A type is a promise about what a value can be and what you may do with it: `int` supports `+`,
+`Cat` has `doJump()`, `string[]` has `.length`.
+
+- **Java** checks at compile time *and* keeps the types in the `.class` file, so the runtime
+  knows them too. `int x = "hi";` never becomes a running program.
+- **JavaScript** is dynamically typed: any variable can hold anything, and a mistake surfaces
+  at the moment it runs (`undefined.sound()` → `TypeError`), often only on the path the user
+  happened to take.
+- **TypeScript** is statically typed on top of JavaScript: the compiler (or the editor) checks
+  the types, then **erases** them — the browser runs plain JavaScript. That is why
+  `node SAM_CLASS_07_OOP.ts` can run the file without a build step.
+
+What it buys: mistakes move from "the user finds it" to "the editor underlines it"; function
+signatures document themselves; renaming a field is a safe refactor instead of a search; and
+autocomplete knows what a `Deck` can do. What it costs: more ceremony, and generic or
+union-heavy code can become a puzzle of its own.
+
+One honest limit: types stop *shape* mistakes, not *thinking* mistakes. `number` will happily
+hold a negative pull count — the guard for that is a runtime check (`canPull()`), not a type.
+
+## 3) What is a class?
+
+A class is a **blueprint**: it declares what data an object of that kind has (fields), what it
+can do (methods), and how it is built (constructor). It also decides who may touch what
+(`private`, `protected`, `public`) and whether it is complete or leaves work for subclasses
+(`abstract`).
+
+```java
+abstract class Animal {          // partly finished: sound() is left to subclasses
+    private final String name;   // every animal has one, nobody outside can write it
+    Animal(String name) { this.name = name; }
+    abstract String sound();
+    String describe() { return getName() + " says " + sound(); }
+}
+
+class Cat extends Animal implements Jumpable {   // complete, and keeps two contracts
+    Cat(String name) { super(name); }
+    @Override String sound() { return "meow"; }
+    @Override public void doJump() { ... }
+}
+```
+
+The three things people mix up:
+
+- **interface** — a contract only, no state, no code (in Java 8+ it may have default methods).
+- **abstract class** — a contract *plus* the shared implementation; you cannot `new` it.
+- **concrete class** — everything filled in; this is what you instantiate.
+
+A class is not a value. `Cat` on its own does nothing; it only describes what a cat will be.
+
+## 4) What is an object?
+
+An object is **one instance** of a class: a real thing in memory, with its own copy of the
+fields, its own identity, and a lifetime that starts at `new` and ends when nothing references
+it any more.
+
+```java
+Cat tom  = new Cat("Tom");    // object #1
+Cat mimi = new Cat("Mimi");   // object #2 — same class, different state
+tom == mimi                   // false: different identity, even with equal fields
+```
+
+The mental split that finally made it click for me: **the class is what I write, the object is
+what runs**. `Deck` is the blueprint with `pullsLeft` and `sinceSsr`; the `deck` I create in
+`main` is the thing that actually counts down to 989. And in my gacha project, every card in
+the history array is an object (`{ id, name, rarity, at }`), while `CARDS` — the table of
+sixteen definitions — is closer to a class-level constant: data that describes the kinds, not
+the things.
+
+## Files
+
+| File | What it is |
+| --- | --- |
+| [`SAM_CLASS_07_OOP.java`](SAM_CLASS_07_OOP.java) | The lecture's design in Java: interface, abstract class, inheritance, plus a `Deck` class with private counters. |
+| [`SAM_CLASS_07_OOP.ts`](SAM_CLASS_07_OOP.ts) | The same design in TypeScript, with the type annotations my project's language uses. |
+
+`*.class` files are build output and are git-ignored.
+
+## Where this touches the project
+
+The final build (`class-06/`) is plain JavaScript, deliberately: one file, no build step. The
+same ideas are already there without the keywords — the deck's counters live in one module and
+are only changed by its own functions, and every card in history is an object with a fixed
+shape. If I refactored it into modules, the honest next step would be exactly this exercise: a
+`Deck` class holding the pity state, a `Card` type for the pool, and TypeScript to make the
+save format a checked type instead of a shape I have to remember.
