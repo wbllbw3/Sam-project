@@ -146,6 +146,50 @@ class Player {
   }
 }
 
+// ---------------------------------------------------------------- question 6
+// S: this class has one reason to change - the pity curve. No drawing, no
+// printing, no saving.
+class PityRule {
+  static readonly BASE = 20;        // 2.0 % per card
+  static readonly SOFT_START = 41;  // first pull with the bonus
+  static readonly HARD = 65;        // guaranteed
+
+  permille(sinceSsr: number): number {
+    const pull = sinceSsr + 1;
+    if (pull >= PityRule.HARD) return 1000;
+    if (pull < PityRule.SOFT_START) return PityRule.BASE;
+    return Math.min(1000, PityRule.BASE + 4 * (pull - PityRule.SOFT_START + 1));
+  }
+}
+
+// O: the extension point is a new class. A new rarity never edits DustPayout.
+interface Rarity {
+  dust(): number;
+}
+
+class R implements Rarity {
+  dust(): number { return 2; }
+}
+
+class SR implements Rarity {
+  dust(): number { return 15; }
+}
+
+class SSR implements Rarity {
+  dust(): number { return 60; }
+}
+
+// A fourth rarity, added later: three lines, and DustPayout never changes.
+class UR implements Rarity {
+  dust(): number { return 150; }
+}
+
+class DustPayout {
+  total(batch: Rarity[]): number {
+    return batch.reduce((sum, rarity) => sum + rarity.dust(), 0);
+  }
+}
+
 // Two objects of the same class, each with its own state.
 const tom = new Cat("Tom");
 const mimi = new Cat("Mimi");
@@ -183,3 +227,14 @@ const eric = new Player("Eric");
 sam.setRival(eric);
 console.log(`sam's rival: ${sam.getRivalName()} (a reference, not a part)`);
 console.log(`eric's rival: ${eric.getRivalName()} (the link can be one-way)`);
+
+// S: the pity rule answers one question and knows nothing else.
+const pity = new PityRule();
+console.log(
+  `pity: pull 40 -> ${pity.permille(39)}/1000, pull 41 -> ${pity.permille(40)}/1000, ` +
+    `pull 65 -> ${pity.permille(64)}/1000`
+);
+
+// O: a new rarity would be a new class; the payout never changes.
+const payout = new DustPayout();
+console.log(`dust payout for SSR + SR + R + UR: ${payout.total([new SSR(), new SR(), new R(), new UR()])}`);

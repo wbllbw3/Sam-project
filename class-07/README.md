@@ -24,6 +24,8 @@ pool owns 3 cards: SSR Cube, SR Star, R Circle
 collection holds 2 cards: Cube, Star (it did not create them)
 sam's rival: Eric (a reference, not a part)
 eric's rival: none (the link can be one-way)
+pity: pull 40 -> 20/1000, pull 41 -> 24/1000, pull 65 -> 1000/1000
+dust payout for SSR + SR + R + UR: 227
 ```
 
 ## 1) What is OOP?
@@ -174,6 +176,81 @@ How this shows up in my project: `CARDS` is class-level data (the sixteen defini
 pool), every drawn card in `history` is a small value object that the stage, the collection
 and the history view all read (aggregation in spirit), and the save object *composes* its
 `stats` and `history` — they were created by it, and they mean nothing without it.
+
+## 6) S and O in SOLID?
+
+SOLID is five guidelines for code that survives being changed. S and O are the two about
+**who owns a decision** and **how you add to it**.
+
+### S — Single Responsibility
+
+A class should have **one reason to change**, which usually means one group of people care
+about it. The practical test: can I describe what it does without saying "and"?
+
+- Bad: a `Game` class that rolls the drop, formats the result text *and* writes
+  `localStorage`. Three reasons to change — the rate table, the wording, the save format —
+  and a bug in the wording can break the save.
+- Good: `PityRule` answers only "what is the SSR chance for the next pull", `formatResult`
+  turns a batch into a string, `save` owns the storage keys. Each can be tested, replaced and
+  read on its own.
+
+In the demo, `PityRule.permille(sinceSsr)` returns a number and nothing else. It has no idea
+the UI exists, so the pity curve can be checked with a loop:
+
+```java
+class PityRule {
+    int permille(int sinceSsr) { ... }   // the only thing this class does
+}
+```
+
+The honest caveat: SRP counts **reasons**, not lines. A 300-line renderer with one job is
+fine; splitting by file size gives you twelve classes that each hold nothing.
+
+### O — Open for extension, closed for modification
+
+You should be able to add behaviour by **adding** code, not by editing code that already
+works and is already tested. The classic smell is a `switch` or `if / else if` chain on a
+type that grows:
+
+```java
+// closed in the wrong way: a new rarity edits this method, everywhere it is used
+int dustOf(String rarity) {
+    if (rarity.equals("R")) return 2;
+    else if (rarity.equals("SR")) return 15;
+    else if (rarity.equals("SSR")) return 60;
+    return 0;
+}
+```
+
+The demo replaces the chain with an extension point — a new rarity is a new class, and the
+payout code is never touched:
+
+```java
+interface Rarity { int dust(); }
+
+class UR implements Rarity {            // the "extension": three new lines, zero edits
+    public int dust() { return 150; }
+}
+
+class DustPayout {
+    int total(java.util.List<Rarity> batch) { ... }   // does not know the rarities
+}
+```
+
+The honest caveat: OCP is a direction, not a law. For two cases a switch is cheaper and
+clearer than a class hierarchy; polymorphism earns its keep when the same switch appears in
+two or more places, or when the set of cases changes between releases. And "closed" never
+means *never* edit — it means new features should not force edits to finished rules.
+
+### How these two show up in my project
+
+- The rate table, the pity curve and the ten-pull guarantee live in one place in the build, so
+  tuning the numbers touches one function and nothing else (S, in practice).
+- The save file is a version ladder: each new format adds one migration step instead of
+  rewriting the parser (O, in practice — extend the ladder, do not edit the old rungs).
+- Where the build *does* violate O: adding a fifth page would mean editing `switchTab` and
+  the tab markup. That is a deliberate trade for a one-file, no-build project — the honest fix,
+  if it grew, is a `PAGES` table so a page is data plus a render function.
 
 ## Files
 

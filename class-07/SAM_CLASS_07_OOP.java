@@ -8,6 +8,7 @@
  *   3) What is a class?-> Animal, Cat and Deck are blueprints
  *   4) What is an object? -> `new Cat("Tom")` makes one
  *   5) Association / aggregation / composition -> Player, CardCollection, Pool
+ *   6) S and O in SOLID -> PityRule (one job) and Rarity (extend, don't edit)
  *
  * Compile and run:  javac SAM_CLASS_07_OOP.java && java SAM_CLASS_07_OOP
  */
@@ -170,6 +171,57 @@ class Player {
     }
 }
 
+// ---------------------------------------------------------------- question 6
+// S is about how many reasons a class has to change. This one has exactly one:
+// the pity curve. It does not draw, does not print, does not save anything.
+
+class PityRule {
+    static final int BASE = 20;        // 2.0 % per card
+    static final int SOFT_START = 41;  // first pull that gets the bonus
+    static final int HARD = 65;        // guaranteed
+
+    // sinceSsr = pulls since the last SSR, so the next pull is number sinceSsr + 1
+    int permille(int sinceSsr) {
+        int pull = sinceSsr + 1;
+        if (pull >= HARD) return 1000;
+        if (pull < SOFT_START) return BASE;
+        return Math.min(1000, BASE + 4 * (pull - SOFT_START + 1));
+    }
+}
+
+// O is about adding a case without editing the code that already works.
+// Rarity is the extension point: a new rarity is a new class, and DustPayout
+// below does not change a single line.
+interface Rarity {
+    int dust();
+}
+
+class R implements Rarity {
+    public int dust() { return 2; }
+}
+
+class SR implements Rarity {
+    public int dust() { return 15; }
+}
+
+class SSR implements Rarity {
+    public int dust() { return 60; }
+}
+
+// A fourth rarity, added later. This is the whole extension: three lines, and
+// DustPayout (written before UR existed) does not change.
+class UR implements Rarity {
+    public int dust() { return 150; }
+}
+
+class DustPayout {
+    int total(java.util.List<Rarity> batch) {
+        int sum = 0;
+        for (Rarity rarity : batch) sum += rarity.dust();
+        return sum;
+    }
+}
+
 public class SAM_CLASS_07_OOP {
 
     public static void main(String[] args) {
@@ -220,5 +272,18 @@ public class SAM_CLASS_07_OOP {
                 + " (a reference, not a part)");
         System.out.println("eric's rival: " + eric.getRivalName()
                 + " (the link can be one-way)");
+
+        // S: the pity rule answers one question and knows nothing else.
+        PityRule pity = new PityRule();
+        System.out.println("pity: pull 40 -> " + pity.permille(39) + "/1000, pull 41 -> "
+                + pity.permille(40) + "/1000, pull 65 -> " + pity.permille(64) + "/1000");
+
+        // O: a new rarity would be a new class; the payout never changes.
+        java.util.List<Rarity> batch = new java.util.ArrayList<>();
+        batch.add(new SSR());
+        batch.add(new SR());
+        batch.add(new R());
+        batch.add(new UR());   // added after DustPayout was written
+        System.out.println("dust payout for SSR + SR + R + UR: " + new DustPayout().total(batch));
     }
 }
