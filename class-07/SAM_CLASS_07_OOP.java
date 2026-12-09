@@ -287,6 +287,55 @@ class HeadlessBot implements Pulls {          // only Pulls: nothing to stub out
     public int pull() { return ++drawn; }
 }
 
+// ---------------------------------------------------------------- question 8
+// D: the policy (what a save file means) must not depend on the detail (how a
+// browser stores it). The detail is hidden behind an abstraction, and the high
+// level code is handed one instead of creating it.
+
+interface Store {
+    void write(String text);
+
+    String read();
+}
+
+class MemoryStore implements Store {
+    private String data = "";
+
+    public void write(String text) { data = text; }
+
+    public String read() { return data; }
+}
+
+// Stands in for localStorage: same interface, a different set of details.
+class NamespacedStore implements Store {
+    private final Store inner;
+
+    NamespacedStore(Store inner) { this.inner = inner; }
+
+    public void write(String text) { inner.write("sam_gacha|" + text); }
+
+    public String read() {
+        String raw = inner.read();
+        int bar = raw.indexOf('|');
+        return bar < 0 ? "" : raw.substring(bar + 1);
+    }
+}
+
+// The policy: version prefix and parsing. It names Store, never localStorage.
+class SaveService {
+    private final Store store;
+
+    SaveService(Store store) { this.store = store; }
+
+    void save(String json) { store.write("v3|" + json); }
+
+    String load() {
+        String raw = store.read();
+        int bar = raw.indexOf('|');
+        return bar < 0 ? "" : raw.substring(bar + 1);
+    }
+}
+
 public class SAM_CLASS_07_OOP {
 
     public static void main(String[] args) {
@@ -368,5 +417,15 @@ public class SAM_CLASS_07_OOP {
         Pulls bot = new HeadlessBot();
         System.out.println("headless bot pulls: " + bot.pull() + ", " + bot.pull()
                 + " (implements Pulls only)");
+
+        // D: the same policy driven by two different details. main() is the only
+        // place that knows which store is real - the composition root.
+        SaveService plain = new SaveService(new MemoryStore());
+        plain.save("{\"pulls\":970}");
+        SaveService namespaced = new SaveService(new NamespacedStore(new MemoryStore()));
+        namespaced.save("{\"pulls\":970}");
+        System.out.println("save via a memory store: " + plain.load());
+        System.out.println("save via a namespaced store: " + namespaced.load()
+                + " (the policy did not change)");
     }
 }

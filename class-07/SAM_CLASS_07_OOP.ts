@@ -288,6 +288,51 @@ class HeadlessBot implements Pulls {
   pull(): number { return ++this.drawn; }
 }
 
+// D: the policy (what a save file means) must not depend on the detail (how a
+// browser stores it). The detail sits behind an abstraction.
+interface Store {
+  write(text: string): void;
+  read(): string;
+}
+
+class MemoryStore implements Store {
+  private data = "";
+
+  write(text: string): void { this.data = text; }
+
+  read(): string { return this.data; }
+}
+
+// Stands in for localStorage: same interface, different details.
+class NamespacedStore implements Store {
+  private readonly inner: Store;
+
+  constructor(inner: Store) { this.inner = inner; }
+
+  write(text: string): void { this.inner.write("sam_gacha|" + text); }
+
+  read(): string {
+    const raw = this.inner.read();
+    const bar = raw.indexOf("|");
+    return bar < 0 ? "" : raw.slice(bar + 1);
+  }
+}
+
+// The policy: version prefix and parsing. It names Store, never localStorage.
+class SaveService {
+  private readonly store: Store;
+
+  constructor(store: Store) { this.store = store; }
+
+  save(json: string): void { this.store.write("v3|" + json); }
+
+  load(): string {
+    const raw = this.store.read();
+    const bar = raw.indexOf("|");
+    return bar < 0 ? "" : raw.slice(bar + 1);
+  }
+}
+
 // S: the pity rule answers one question and knows nothing else.
 const pity = new PityRule();
 console.log(
@@ -316,3 +361,12 @@ console.log(`shapes area: ${totalArea} (no setter to betray the contract)`);
 // I: the bot is not dragged into implementing methods it never calls.
 const bot: Pulls = new HeadlessBot();
 console.log(`headless bot pulls: ${bot.pull()}, ${bot.pull()} (implements Pulls only)`);
+
+// D: the same policy driven by two different details. main is the composition
+// root - the only place that decides which store is real.
+const plain = new SaveService(new MemoryStore());
+plain.save('{"pulls":970}');
+const namespaced = new SaveService(new NamespacedStore(new MemoryStore()));
+namespaced.save('{"pulls":970}');
+console.log(`save via a memory store: ${plain.load()}`);
+console.log(`save via a namespaced store: ${namespaced.load()} (the policy did not change)`);

@@ -31,6 +31,8 @@ dust payout for SSR + SR + R + UR: 227
 square used as a rectangle: area 16, the caller expected 20 -> LSP broken
 shapes area: 45 (no setter to betray the contract)
 headless bot pulls: 1, 2 (implements Pulls only)
+save via a memory store: {"pulls":970}
+save via a namespaced store: {"pulls":970} (the policy did not change)
 ```
 
 ## 1) What is OOP?
@@ -344,6 +346,68 @@ stub has to throw, or when two groups of callers clearly use disjoint halves.
   `renderCollection(state)` — so the draw page is not forced to know what the fortune page
   needs. The one shared thing is the `state` object, but that is structural data passed by
   reference, not an interface with methods to stub.
+
+## 8) D: Dependency Inversion?
+
+High-level policy must not depend on low-level detail; both should depend on an abstraction, and
+the abstraction must not be shaped by one particular detail.
+
+Read the two halves separately, because they are different claims:
+
+- **Direction.** `GameSave` (what a save means, how versions migrate) should not import
+  `localStorage`. If it does, the browser is now part of my business logic, and that logic
+  cannot run in Node, in a test, or on a machine where the API is blocked.
+- **Ownership.** The interface must be written in the *policy's* vocabulary — `Store.read()`,
+  `Store.write()` — not as a thin wrapper that exposes `localStorage`'s API. An interface called
+  `LocalStorageLike` with eleven methods is just the detail wearing a hat.
+
+The inversion is mechanical: the policy declares the interface it needs, and the detail
+implements it. The dependency arrow now points *into* the policy instead of out of it:
+
+```java
+interface Store { void write(String text); String read(); }
+
+class SaveService {                    // policy: names Store, never localStorage
+    private final Store store;
+    SaveService(Store store) { this.store = store; }   // injected, not created
+
+    void save(String json) { store.write("v3|" + json); }
+    String load() {
+        String raw = store.read();
+        int bar = raw.indexOf('|');
+        return bar < 0 ? "" : raw.substring(bar + 1);
+    }
+}
+```
+
+The demo runs the same `SaveService` over a `MemoryStore` and over a `NamespacedStore` and gets
+`{"pulls":970}` both times — the policy did not change, only the detail underneath it.
+
+Where `new` is still allowed: **the composition root**. `main` (or the boot function) is the one
+place that decides which concrete store is real. Inversion does not forbid instantiating anything;
+it forbids the *middle* of the program from choosing its own dependencies.
+
+Two clarifications I would want in an exam:
+
+- **DIP is not dependency injection.** Injection is a technique (pass the object in); DIP is a
+  rule about which way the arrows point. You can inject a concrete class and still violate DIP.
+- **Do not invert everything.** An abstraction with exactly one implementation and no plausible
+  second one is ceremony. Invert where the detail is volatile or untestable — the browser API,
+  the clock, the network, the random source — and leave the arithmetic alone.
+
+### How these two show up in my project
+
+- **The RNG is already inverted, and it paid for itself.** The pull loop does not call
+  `Math.random()` inline; it takes a generator (`rngDefault`, or `mulberry32(seed)` in the
+  fortune simulation). That is DIP on the volatile detail "randomness": with a seeded generator
+  the simulation is reproducible, and with a fake one a test can force an SSR on pull 1 without
+  touching the rates.
+- **The renderers take data, not sources.** `renderResults(cards, fresh)` receives a list; it does
+  not read the save file itself. The page cannot depend on storage because it is never given it.
+- **Where the build still violates D:** `save()` talks to `localStorage` directly, and the
+  self-test works around it by wiping storage in the browser. The honest fix is the one in this
+  exercise — a small `Store` with a memory implementation — and it is the refactor I would do
+  first if the file had to grow to a second storage backend.
 
 ## Files
 
