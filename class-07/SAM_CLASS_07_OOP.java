@@ -222,6 +222,71 @@ class DustPayout {
     }
 }
 
+// ---------------------------------------------------------------- question 7
+// L: a subtype must be usable wherever the parent type is expected, without
+// surprising the caller. Square/Rectangle is the classic counter-example: the
+// setter contract "setting the width does not change the height" is broken.
+
+class Rectangle {
+    protected int width, height;
+
+    void setWidth(int width) { this.width = width; }
+
+    void setHeight(int height) { this.height = height; }
+
+    int area() { return width * height; }
+}
+
+class Square extends Rectangle {
+    @Override
+    void setWidth(int width) { this.width = width; this.height = width; }
+
+    @Override
+    void setHeight(int height) { this.width = height; this.height = height; }
+}
+
+// The version that keeps the promise: no setters, so the only thing a caller
+// can assume is area() - which every subtype honours.
+abstract class Shape {
+    abstract int area();
+}
+
+class FixedRect extends Shape {
+    private final int width, height;
+
+    FixedRect(int width, int height) { this.width = width; this.height = height; }
+
+    int area() { return width * height; }
+}
+
+class FixedSquare extends Shape {
+    private final int side;
+
+    FixedSquare(int side) { this.side = side; }
+
+    int area() { return side * side; }
+}
+
+// I: a fat interface forces every implementer to carry methods it does not use.
+// Splitting it lets a headless bot implement only what it needs.
+interface Pulls {
+    int pull();
+}
+
+interface Saves {
+    String toJson();
+}
+
+interface Renders {
+    String render();
+}
+
+class HeadlessBot implements Pulls {          // only Pulls: nothing to stub out
+    private int drawn = 0;
+
+    public int pull() { return ++drawn; }
+}
+
 public class SAM_CLASS_07_OOP {
 
     public static void main(String[] args) {
@@ -285,5 +350,23 @@ public class SAM_CLASS_07_OOP {
         batch.add(new R());
         batch.add(new UR());   // added after DustPayout was written
         System.out.println("dust payout for SSR + SR + R + UR: " + new DustPayout().total(batch));
+
+        // L: the caller only knows Rectangle, and the subtype silently breaks it.
+        Rectangle square = new Square();
+        square.setWidth(5);
+        square.setHeight(4);
+        System.out.println("square used as a rectangle: area " + square.area()
+                + ", the caller expected 20 -> " + (square.area() == 20 ? "LSP holds" : "LSP broken"));
+
+        // The fix: expose only the contract every subtype can honour.
+        Shape[] shapes = { new FixedRect(5, 4), new FixedSquare(5) };
+        int totalArea = 0;
+        for (Shape shape : shapes) totalArea += shape.area();
+        System.out.println("shapes area: " + totalArea + " (no setter to betray the contract)");
+
+        // I: the bot is not dragged into implementing methods it never calls.
+        Pulls bot = new HeadlessBot();
+        System.out.println("headless bot pulls: " + bot.pull() + ", " + bot.pull()
+                + " (implements Pulls only)");
     }
 }

@@ -228,6 +228,66 @@ sam.setRival(eric);
 console.log(`sam's rival: ${sam.getRivalName()} (a reference, not a part)`);
 console.log(`eric's rival: ${eric.getRivalName()} (the link can be one-way)`);
 
+// L: the subtype must work wherever the parent is expected. Square/Rectangle
+// is the classic counter-example: setWidth is supposed to leave height alone.
+class Rectangle {
+  protected width = 0;
+  protected height = 0;
+
+  setWidth(width: number): void { this.width = width; }
+
+  setHeight(height: number): void { this.height = height; }
+
+  area(): number { return this.width * this.height; }
+}
+
+class Square extends Rectangle {
+  setWidth(width: number): void { this.width = width; this.height = width; }
+
+  setHeight(height: number): void { this.width = height; this.height = height; }
+}
+
+// The version that keeps the promise: no setters, so area() is all a caller
+// is allowed to assume.
+abstract class Shape {
+  abstract area(): number;
+}
+
+class FixedRect extends Shape {
+  private readonly width: number;
+  private readonly height: number;
+
+  constructor(width: number, height: number) {
+    super();
+    this.width = width;
+    this.height = height;
+  }
+
+  area(): number { return this.width * this.height; }
+}
+
+class FixedSquare extends Shape {
+  private readonly side: number;
+
+  constructor(side: number) {
+    super();
+    this.side = side;
+  }
+
+  area(): number { return this.side * this.side; }
+}
+
+// I: a fat interface forces a headless bot to stub methods it never calls.
+interface Pulls { pull(): number; }
+interface Saves { toJson(): string; }
+interface Renders { render(): string; }
+
+class HeadlessBot implements Pulls {
+  private drawn = 0;
+
+  pull(): number { return ++this.drawn; }
+}
+
 // S: the pity rule answers one question and knows nothing else.
 const pity = new PityRule();
 console.log(
@@ -238,3 +298,21 @@ console.log(
 // O: a new rarity would be a new class; the payout never changes.
 const payout = new DustPayout();
 console.log(`dust payout for SSR + SR + R + UR: ${payout.total([new SSR(), new SR(), new R(), new UR()])}`);
+
+// L: the caller only knows Rectangle, and the subtype silently breaks it.
+const square: Rectangle = new Square();
+square.setWidth(5);
+square.setHeight(4);
+console.log(
+  `square used as a rectangle: area ${square.area()}, the caller expected 20 -> ` +
+    (square.area() === 20 ? "LSP holds" : "LSP broken")
+);
+
+// The fix: expose only the contract every subtype can honour.
+const shapes: Shape[] = [new FixedRect(5, 4), new FixedSquare(5)];
+const totalArea = shapes.reduce((sum, shape) => sum + shape.area(), 0);
+console.log(`shapes area: ${totalArea} (no setter to betray the contract)`);
+
+// I: the bot is not dragged into implementing methods it never calls.
+const bot: Pulls = new HeadlessBot();
+console.log(`headless bot pulls: ${bot.pull()}, ${bot.pull()} (implements Pulls only)`);

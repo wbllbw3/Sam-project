@@ -10,7 +10,9 @@ javac -encoding UTF-8 SAM_CLASS_07_OOP.java && java SAM_CLASS_07_OOP   # Java 21
 node SAM_CLASS_07_OOP.ts                                               # Node 23+
 ```
 
-Both print the same thing:
+Both print the same thing. The one deliberate difference is the identity operator: Java has
+`==`, TypeScript has `===` (strict, no coercion), and each file uses its own language's spelling
+— line 5 below is the only line that differs between the two runs.
 
 ```text
 Tom says meow
@@ -26,6 +28,9 @@ sam's rival: Eric (a reference, not a part)
 eric's rival: none (the link can be one-way)
 pity: pull 40 -> 20/1000, pull 41 -> 24/1000, pull 65 -> 1000/1000
 dust payout for SSR + SR + R + UR: 227
+square used as a rectangle: area 16, the caller expected 20 -> LSP broken
+shapes area: 45 (no setter to betray the contract)
+headless bot pulls: 1, 2 (implements Pulls only)
 ```
 
 ## 1) What is OOP?
@@ -251,6 +256,94 @@ means *never* edit — it means new features should not force edits to finished 
 - Where the build *does* violate O: adding a fifth page would mean editing `switchTab` and
   the tab markup. That is a deliberate trade for a one-file, no-build project — the honest fix,
   if it grew, is a `PAGES` table so a page is data plus a render function.
+
+## 7) L and I in SOLID?
+
+### L — Liskov substitution
+
+A subtype has to be usable everywhere the parent type is expected, without the caller
+noticing. The formal version: a subtype may not **strengthen preconditions** (demand more
+than the parent), may not **weaken postconditions** (promise less), and must keep the
+parent's invariants.
+
+The textbook break is a square that extends a rectangle. A rectangle promises *"setting the
+width leaves the height alone"* — that is what makes `setWidth(5); setHeight(4)` mean a
+5 × 4 area. A square cannot keep that promise and stay a square:
+
+```java
+Rectangle r = new Square();     // fine by the type system
+r.setWidth(5);
+r.setHeight(4);                 // the caller expects 20
+System.out.println(r.area());   // 16 -> the promise was broken silently
+```
+
+The program still compiles, because the type system checks names, not promises. That is the
+whole point of L: it is a contract argument, not a syntax argument.
+
+How it shows up in real code — any of these means a subtype is lying:
+
+- an inherited method that throws `UnsupportedOperationException` ("a penguin is a bird, but
+  it will not fly");
+- callers doing `if (x instanceof Square)` to repair behaviour — if the caller needs to know
+  the subtype, substitution has already failed;
+- a subclass that validates more than the parent (tighter preconditions).
+
+The fix is usually to stop inheriting the state model, not to add checks. Two versions that
+keep the promise: make the shared contract the only thing exposed, so the caller can rely on
+nothing else —
+
+```java
+abstract class Shape { abstract int area(); }   // no setters, nothing to betray
+```
+
+— or keep the square as a factory over a rectangle (`Rectangle.of(5, 5)`) instead of a
+subtype. My demo prints both sides: the broken one (`area 16 … LSP broken`) and the honest
+one (`shapes area: 45`), where a `FixedRect` and a `FixedSquare` are interchangeable because
+`area()` is all either of them promised.
+
+One detail worth knowing: Java arrays are covariant (`Square[]` *is* a `Rectangle[]`) and
+throw `ArrayStoreException` at runtime, while generics are invariant (`List<Square>` is not a
+`List<Rectangle>`). Substitution, again, is about behaviour, not about what compiles.
+
+### I — Interface segregation
+
+No client should be forced to depend on methods it does not use. The smell is a fat interface
+where a real implementer has to stub something out:
+
+```java
+interface GameUnit { void pull(); void render(); void save(); }
+
+class HeadlessBot implements GameUnit {
+    public void pull() { }
+    public void render() { throw new UnsupportedOperationException(); }  // never used
+    public void save()   { throw new UnsupportedOperationException(); }  // never used
+}
+```
+
+The bot "is a" `GameUnit`, but only by lying twice, and now every caller of `render()` has to
+remember that some units throw. Splitting the interface by *client* fixes it without changing
+the bot at all: `Pulls`, `Saves`, `Renders`, and `HeadlessBot implements Pulls` — one method,
+no stubs, and `render()` callers ask for `Renders` so they cannot be handed a bot by accident.
+That is what the demo's last line shows: the bot only ever implements `Pulls`.
+
+The caveat I would put in the exam: segregation is about clients, not about making every
+interface one method long. A page of single-method interfaces is its own kind of noise, and
+splitting a stable two-method interface because it *might* grow is premature. Split when a
+stub has to throw, or when two groups of callers clearly use disjoint halves.
+
+### How these two show up in my project
+
+- **L, in practice:** the draw code never asks what kind of card it got. Cards differ by
+  *data* (rarity, shape, dust value), not by behaviour, so swapping an SSR for an R cannot
+  break the caller — nothing reads a field that only one rarity has. This is L satisfied by
+  keeping the type simple rather than by inheritance. If I had written
+  `class SSR extends Card` with an overridden `weight()`, substitution would still be fine as
+  long as `weight()` kept meaning "this card's share of its rarity band" for every subtype.
+- **I, in practice:** the final build has no god-object interface. The four page renderers take
+  different inputs — `renderResults(cards, fresh)`, `renderHistory(state)`,
+  `renderCollection(state)` — so the draw page is not forced to know what the fortune page
+  needs. The one shared thing is the `state` object, but that is structural data passed by
+  reference, not an interface with methods to stub.
 
 ## Files
 
