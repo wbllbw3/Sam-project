@@ -165,7 +165,7 @@ implementation can be substituted) and the **abstract class** (a partial impleme
 lets subclasses fill in the gaps, e.g. Template Method). In the project this shows up as
 `interface Rarity`/`PityStrategy` and `abstract class Animal` in the class-07 demos.
 
-## 6) What are the Singleton Pattern key characteristics (in the code)?
+## 7) What are the Singleton Pattern key characteristics (in the code)?
 
 The code signature of a Singleton has three mandatory parts, and a few optional ones:
 
@@ -183,15 +183,13 @@ The code signature of a Singleton has three mandatory parts, and a few optional 
 6. **Client code never stores its own copy** — it always calls `getInstance()`, so everyone
    sees the same object. The demo proves it with identity: `a == b` is `true`.
 
-## 7) "He downplayed humanity's extinction risk to under 10% and noted unreleased systems are too dangerous to debut."
+## 8) "He downplayed humanity's extinction risk to under 10% and noted that no unreleased systems are too dangerous to debut."
 
 This is a reading of recent AI-safety coverage, not a technical design question. The 60
 Minutes interview (December 2026) has Anthropic's Dario Amodei putting the extinction risk
-"much lower" than the "more than 10%" his researcher Evan Hubinger gave on the same programme,
-while reporting from Axios in the same period describes employees at frontier labs worrying
-that some **unreleased** models are already too capable to release safely. So the sentence
-actually bundles two claims: a *number* about a long-term risk, and a *release decision* about
-a specific system.
+"much lower" than the "more than 10%" his researcher Evan Hubinger gave on the same programme.
+The sentence bundles two claims: a *number* about long-term risk, and a *judgement* that none
+of the systems being built are too dangerous to release.
 
 My take, as a student and not an expert in AI risk:
 
@@ -199,10 +197,10 @@ My take, as a student and not an expert in AI risk:
   measurement; it cannot be audited and gives no threshold for action. The useful part is the
   second half — a decision rule: if evaluation shows unacceptable capability, do not deploy,
   regardless of the number.
-- **"Too dangerous to debut" is an engineering statement, not hysteria.** A system that could
-  act covertly or violate its own constraints is exactly the kind of thing a release gate
-  exists for. In software terms, this is a safety invariant (like a pre-condition) that no
-  commercial pressure should override.
+- **"No unreleased system is too dangerous to debut" is a strong claim, not a proof.** A system
+  that could act covertly or violate its own constraints is exactly the kind of thing a release
+  gate exists for. Saying none of them crosses the line is a claim that should rest on
+  published evaluations, not on confidence.
 - **There is a conflict of interest worth naming.** The same people whose funding and
   valuations depend on release are also the ones estimating risk. That is why independent
   evaluation, published model reports, and regulation matter more than a CEO's gut number.
@@ -212,7 +210,74 @@ My take, as a student and not an expert in AI risk:
   *actions*, even if the exact probability is unknown — the same logic as not relying on an
   untested assumption in code.
 
-## 8) What do you find interesting in the Strategy Pattern?
+## 9) What is an Architectural Pattern?
+
+An **architectural pattern** is a reusable, high-level template for the overall organization of
+a software system: what the main components are, what each is responsible for, and how they
+communicate. It is bigger in scope than a design pattern — a design pattern talks about classes
+and objects, an architectural pattern talks about the whole system or a major subsystem, and it
+shapes qualities like scalability, maintainability, security and deployment.
+
+- It describes components, connectors and constraints. For example, **layered architecture**
+  says layers may only call downward; **client–server** says one side requests and the other
+  answers.
+- Common examples: **MVC** (and MVP/MVVM), **Layered / N-tier**, **Client–Server**,
+  **Microservices**, **Event-driven / publish–subscribe**, **Pipe-and-filter**, **Broker**,
+  **Hexagonal / ports and adapters**, **CQRS**.
+- It is not a framework or code. Spring MVC may implement the MVC pattern, but the pattern is
+  the shape of responsibilities, not the library.
+- Architecture and design patterns work together: MVC sets the skeleton; Strategy, Observer or
+  Composite fill in the local collaborations inside it.
+- Every one has a cost: layers add indirection; microservices add operational complexity; MVC
+  can grow a "fat controller" or an anemic model.
+
+In my project, `class-06/SAM_CLASS_06_GACHA.html` is a single file, but it still has this shape:
+a state/data part (`state`, `save`/`load`), a rules part (pull, pity, dust, simulation), a
+rendering part (`renderAll`, `renderResults`, ...), and an input/flow part (event listeners,
+`switchTab`, modals). That is a small layered arrangement — the same idea of assigning
+responsibilities to layers.
+
+## 10) What is MVC?
+
+**MVC (Model–View–Controller)** is an architectural pattern that separates three
+responsibilities:
+
+- **Model** — the data and business rules. It stores state, enforces rules (cost, pity, dust),
+  and may notify observers when data changes. It should not know how it is displayed.
+- **View** — the presentation. It renders the model into what the user sees (HTML/DOM, SVG,
+  text) and does not decide business rules.
+- **Controller** — input handling and flow. It receives user actions (click Pull, switch tab,
+  open settings), calls the model, and chooses/updates the view.
+
+Why it is useful: separation of concerns, the model can be tested without a UI, the same model
+can have several views, and UI changes stay local. Costs: more indirection for tiny apps, the
+controller can become "fat", and in many frameworks the boundaries blur.
+
+In `class-06`, mapped roughly:
+
+- Model: `state`, `save()`/`load()`, `pull()`, the pity calculation, the fortune simulation.
+- View: `renderAll()`, `renderStats()`, `renderResults()`, `renderCollection()`,
+  `renderFortune()`, `applyI18n()`.
+- Controller: the click handlers on the buttons, `switchTab()`, `enterGame()`, `openSettings()`.
+
+## 11) What part of Strategy Pattern leads to MVC?
+
+Two connected ideas in Strategy lead toward MVC:
+
+1. **Encapsulate the part that varies.** Strategy puts a swappable algorithm behind an
+   interface and keeps the context stable. At system scale the same move separates *input and
+   flow* (what varies with user interaction) from *data* and *rendering*.
+2. **Context delegates to an interface instead of hard-coding.** In the classic description of
+   MVC (Smalltalk MVC), the **Controller is a strategy for the View**: the view delegates the
+   handling of user input to a controller object, so a different controller can be plugged in
+   without changing the view. The view is the context; the controller is the interchangeable
+   strategy; the model stays independent and notifies views (that notification is Observer).
+
+So the direct link is "a controller is a strategy for a view". More broadly MVC is what you get
+when you apply Strategy (separate policy/behaviour from context), Observer (model notifies
+views) and Composite (view hierarchy) together at the architectural level.
+
+## Extra) What do you find interesting in the Strategy Pattern? (earlier slide)
 
 Strategy defines a **family of algorithms**, encapsulates each one, and makes them
 interchangeable. The context (`PityMeter`) holds a `PityStrategy` reference and delegates to
