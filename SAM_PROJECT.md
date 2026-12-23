@@ -18,7 +18,7 @@
 | 7 | OOP, types, classes and the three has-a links — answers + runnable demos | done | [`class-07/`](class-07/) |
 | 8 | Design patterns: definition, three categories, Singleton — answers + runnable demos | done | [`class-08/`](class-08/) |
 | 9 | Observer pattern POC — gacha pull events (Java) | done | [`class-09/`](class-09/) |
-| 10 | _pending_ | — | [`class-10/`](class-10/) |
+| 10 | Improving the UI: usability, ergonomics, quality | done | [`class-10/`](class-10/) |
 
 Status values: `done` / `in progress` / `—` (not started).
 
