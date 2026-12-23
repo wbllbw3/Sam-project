@@ -28,8 +28,7 @@ no build step and no network calls.
 | [`class-06/CHANGELOG.md`](class-06/CHANGELOG.md) | Item-by-item response to the review notes for class 05. |
 | [`class-07/`](class-07/) | OOP / types / class / object — written answers, same demo in Java and TypeScript. |
 | [`class-08/`](class-08/) | Design patterns: definition, three categories, Singleton — written answers and Java / TypeScript demo. |
-| [`class-09/`](class-09/) | Observer pattern POC — study notes and a Java demo using gacha pull events. |
-| [`class-10/`](class-10/) | Improving the UI — usability, ergonomics, quality and next steps. |
+| [`class-09/`](class-09/) | Observer pattern POC (study notes + Java demo on gacha pull events) and UI improvement answers (usability, ergonomics, quality). |
 | [`class-06/selftest.js`](class-06/selftest.js) | `node selftest.js` — independent check of the draw maths. |
 | [`class-05/`](class-05/) | The previous build, kept for comparison: same game before the review. |
 | [`class-04/`](class-04/) | Python basics practice. |
@@ -37,7 +36,7 @@ no build step and no network calls.
 | [`docs/project-overview.md`](docs/project-overview.md) | Stack, architecture diagrams and local setup notes. |
 | [`SAM_PROJECT.md`](SAM_PROJECT.md) | Deliverables tracker, one row per class, and the submission rules. |
 
-All ten class folders are now in place.
+`class-10/` is a placeholder for the remaining session.
 
 ## What the final build includes
 

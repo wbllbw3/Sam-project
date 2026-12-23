@@ -1,5 +1,8 @@
 # Class 09 — Observer pattern POC
 
+This session also has the UI improvement answers (usability, ergonomics, quality) in
+[`SAM_CLASS_09_UI.md`](SAM_CLASS_09_UI.md).
+
 The assignment:
 
 1. Find the repo: <https://github.com/iluwatar/java-design-patterns>

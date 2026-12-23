@@ -1,4 +1,4 @@
-# Class 10 — Improving the UI: usability, ergonomics, quality
+# Class 09 — Improving the UI: usability, ergonomics, quality
 
 The question on the board:
 
