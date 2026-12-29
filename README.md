@@ -28,7 +28,7 @@ no build step and no network calls.
 | [`class-06/CHANGELOG.md`](class-06/CHANGELOG.md) | Item-by-item response to the review notes for class 05. |
 | [`class-07/`](class-07/) | OOP / types / class / object — written answers, same demo in Java and TypeScript. |
 | [`class-08/`](class-08/) | Design patterns: definition, three categories, Singleton — written answers and Java / TypeScript demo. |
-| [`class-09/`](class-09/) | Observer pattern POC (study notes + Java demo on gacha pull events) and UI improvement answers (usability, ergonomics, quality). |
+| [`class-09/`](class-09/) | Observer pattern POC (study notes + Java demo on gacha pull events), UI improvement answers (usability, ergonomics, quality) and data-format homework with my question. |
 | [`class-06/selftest.js`](class-06/selftest.js) | `node selftest.js` — independent check of the draw maths. |
 | [`class-05/`](class-05/) | The previous build, kept for comparison: same game before the review. |
 | [`class-04/`](class-04/) | Python basics practice. |

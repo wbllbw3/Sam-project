@@ -1,7 +1,11 @@
 # Class 09 — Observer pattern POC
 
-This session also has the UI improvement answers (usability, ergonomics, quality) in
-[`SAM_CLASS_09_UI.md`](SAM_CLASS_09_UI.md).
+This session also has:
+
+- UI improvement answers (usability, ergonomics, quality) in
+  [`SAM_CLASS_09_UI.md`](SAM_CLASS_09_UI.md).
+- The data-format homework and my question in
+  [`SAM_CLASS_09_DATA_FORMAT.md`](SAM_CLASS_09_DATA_FORMAT.md).
 
 The assignment:
 
